@@ -1,0 +1,70 @@
+# STAGE
+
+Base experimental para presentaciones web programables. El repositorio mantiene el reproductor, el compilador y una plantilla sintética. Crea y versiona cada presentación en su propio directorio externo.
+
+## Herramientas de autoría
+
+- [Taller para el ponente](docs/TALLER.md) permite editar los textos que lea la escena, cambiar notas y tiempos, previsualizar el montaje y descargar un manifiesto.
+- [Guía de dirección](docs/DIRECCION.md) incluye ejemplos de animación reversible, gráficos y secuencias prerrenderizadas.
+- [Skill stage-author](.agents/skills/stage-author/SKILL.md) describe la creación, revisión y entrega desde un proyecto externo.
+
+## Abrir una presentación
+
+Un archivo .stg es un ZIP de STAGE v1. Contiene stage.json, los archivos editables en source/ y la presentación compilada en player/. La identificación interna comprueba formato y versión, sin autenticar al autor. Abre solo archivos de confianza. El lanzador necesita Python 3.11 o posterior y un navegador moderno. Las escenas WebGL 2 necesitan aceleración gráfica para una reproducción fluida.
+
+| Sistema | Abrir directamente en el Taller |
+|---|---|
+| Windows | `py stage_player.py charla.stg --studio` |
+| macOS y Linux | `python3 stage_player.py charla.stg --studio` |
+| Con uv | `uv run --no-project --python 3.12 stage_player.py charla.stg --studio` |
+
+Omite --studio para presentar. El lanzador extrae una copia temporal y abre un servidor en la interfaz local. Mantén abierta la terminal y termina con Ctrl+C. Se ha probado en Linux con Chromium. Queda por comprobar Windows y macOS.
+
+## Compilar con uv
+
+Instala uv y ejecuta estos comandos desde el repositorio. Usa Chromium en PATH, especifica su ruta en la variable CHROMIUM o instala la versión de Playwright con `uv run --frozen playwright install chromium`. La primera instalación requiere conexión.
+
+```sh
+uv sync --frozen
+uv run --frozen python stage.py init ../estudio
+uv run --frozen python stage.py pack ../estudio ../charla.stg
+uv run --frozen python stage.py open ../charla.stg
+```
+
+Para recuperar los archivos editables usa `uv run --frozen python stage.py unpack ../charla.stg ../copia`. Para aplicar una descarga del Taller usa `uv run --frozen python stage.py pack ../charla.stg ../revision.stg --manifest ../deck.json`. Conserva el original. La salida requiere una ruta nueva.
+
+También puedes compilar una carpeta en vez de un archivo.
+
+```sh
+uv run --frozen python stage.py build ../estudio ../ensayo-01
+uv run --frozen python -m http.server 3000 --bind 127.0.0.1 --directory ../ensayo-01
+```
+
+Abre el puerto 3000 de 127.0.0.1 en Chromium. El servidor solo distribuye archivos locales. Para repetir la compilación elige otro destino nuevo. Para presentar sin Internet lleva el directorio completo, Python y Chromium ya instalados y una copia independiente de slides.pdf. Comprueba el PDF en otro visor.
+
+En la consola, abre la pantalla pública, muévela al proyector y pulsa F en esa ventana para entrar en pantalla completa. Esc sale de pantalla completa. Usa flechas izquierda/derecha, PageUp/PageDown o espacio para avanzar. P congela o reanuda la transición, B oculta la salida. El reloj mide el tiempo desde la apertura o el primer cambio en ensayo. Las miniaturas saltan al destino. Al cerrar la ventana pública se recupera el ensayo en la consola.
+
+**Privacidad.** El paquete de ensayo contiene notas privadas y todos los archivos de assets. Distribuye solo el PDF revisado. Usa únicamente proyectos de confianza. Las escenas son JavaScript con el mismo origen que la consola y sus permisos web. La política de contenido limita recursos, pero no aísla código hostil.
+
+## STL y controles de escena
+
+Al compilar, AutoSmooth genera un GLB junto a cada STL de assets/. Respeta coordenadas y aristas marcadas. Las escenas deben cargar el GLB para mostrar las normales suaves. El Taller edita texto y transformaciones de las capas que registra la escena. Consulta [las APIs de edición y geometría](docs/CAPAS.md).
+
+## Exportar y revisar
+
+Cada compilación incluye slides.pdf y storyboard.jpg. Añade --review para inspeccionar cinco muestras por transición. Para obtener también film.mp4 instala FFmpeg con libx264 y usa --movie. El vídeo se genera a 1920 × 1080 sin sonido. Se admiten 24, 25, 30 y 60 fps. --manifest permite usar la descarga del Taller sin reemplazar el archivo original.
+
+```sh
+uv run --frozen python stage.py build ../estudio ../revision --review
+uv run --frozen python stage.py build ../estudio ../pelicula --movie --fps 24
+```
+
+## Decisiones provisionales
+
+- HTML y JavaScript clásico mantienen el reproductor pequeño y permiten proyectar sin instalar una aplicación de escritorio. La colocación de ventanas es manual. Evaluar una aplicación nativa si se necesita selección automática de monitores.
+- Una posición absoluta permite reconstruir cualquier punto. El reproductor interpola posiciones adyacentes durante 800 ms por defecto. Una nueva orden interrumpe desde la posición visible, con salto inmediato si queda más de una unidad. La consola conserva el destino mientras la ventana pública dibuja. En vivo solo se renderiza una escena y la consola muestra una miniatura del destino.
+- Chromium y Playwright capturan cada punto a 1920 × 1080. Pillow ensambla un PDF rasterizado sin texto seleccionable. El uso de memoria durante la compilación crece con el número de páginas. La plantilla proyecta geometría 3D con Canvas 2D y ordenación por profundidad. No necesita motor WebGL.
+
+## Verificación y límites
+
+Ejecuta `uv run --frozen python -m unittest -v`. Se comprueban el Taller, las curvas, la exportación de vídeo (con FFmpeg y ffprobe), el manifiesto vacío, compilación sin recursos externos, cambio de ventana, navegación reversible con igualdad de capturas, pantalla negra y recuperación de ensayo. Prueba manualmente el mando, el proyector y la legibilidad. Pendientes la restauración tras reinicio, validación de desbordamientos, presupuestos de recursos, importación de escenas glTF arbitrarias y extensiones de datos. No hay certificación de uso en directo.

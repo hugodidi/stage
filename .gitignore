@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+dist/
+*.pdf
+
+*.stg
+*.mp4

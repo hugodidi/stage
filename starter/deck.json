@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "points": [
+    {"title":"Órbita", "caption":"Un estudio de geometría paramétrica", "notes":"Introduce la curva plana y señala sus dos ejes."},
+    {"title":"Volumen", "caption":"La curva gira alrededor de un eje", "notes":"Describe cómo se forma la superficie de un toro."},
+    {"title":"Torsión", "caption":"El radio cambia a lo largo del recorrido", "notes":"Vuelve al paso anterior para comparar ambas formas."}
+  ]
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAGE · Taller</title>
+<link rel="stylesheet" href="control.css">
+<link rel="stylesheet" href="studio.css">
+<header><strong><i></i> STAGE</strong><span>Taller</span>
+<a href="index.html">Consola</a>
+<button id="save" class="active">Descargar deck.json</button></header>
+<main>
+<section>
+<div class="label"><span>Montaje</span><label><input id="safe" type="checkbox"> Margen 5 %</label></div>
+<div class="preview"><iframe title="Escena" src="about:blank"></iframe><div id="handles" tabindex="0" aria-label="Mover capa con flechas"></div></div>
+<nav>
+<button id="play">Reproducir</button>
+<input type="range" min="0" step="1" value="0" id="scrub" aria-label="Posición en el montaje">
+<output></output>
+</nav>
+</section>
+<aside>
+<div class="label">Editar punto</div>
+<select id="point" aria-label="Punto"></select>
+<section id="inspector" hidden>
+<label>Capa activa<select id="object"></select></label>
+<label id="copyLabel">Texto en pantalla<input id="copy"></label>
+<div class="pair"><label>X relativo<input id="dx" type="number"></label><label>Y relativo<input id="dy" type="number"></label></div>
+<label>Escala <input id="size" type="range" min="10" max="300"></label>
+<label id="rotation">Giro <input id="yaw" type="range" min="-180" max="180"></label>
+<button type="button" id="resetLayer">Restablecer posición y escala</button></section>
+<form>
+<label>Título<input id="title" required pattern=".*\S.*"></label>
+<label>Subtítulo<input id="caption"></label>
+<label>Notas privadas<textarea id="notes" rows="3"></textarea></label>
+<div class="pair">
+<label>Entrada (ms)<input id="durationMs" type="number" min="1" max="600000" required></label>
+<label>Pausa en vídeo (ms)<input id="holdMs" type="number" min="0" max="600000" required></label>
+</div>
+<label>Curva de entrada<select id="ease">
+<option value="linear">Lineal</option><option value="smooth">Suave</option>
+<option value="cinematic">Suave de quinto grado</option></select></label>
+</form>
+<p id="info" role="status">Los cambios se conservan en esta pestaña. Descarga el archivo y recompila para actualizar la consola y las exportaciones.</p>
+</aside>
+</main>
+<footer></footer>
+<script src="private.js"></script><script src="motion.js"></script><script src="studio.js"></script><script src="inspector.js"></script>
+</html>
