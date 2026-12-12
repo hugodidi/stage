@@ -17,6 +17,8 @@ function choose(id) {
 function showObject(item) {
   const box = activeBox()
   const values = box ?? edits()
+  shapeFields(box)
+  $('#removeText').hidden = $('#dimensions').hidden = item?.kind!=='text' && !box
   $('#scaleLabel').hidden = $('#resetLayer').hidden = !!box
   $('#xLabel').textContent = box ? 'X' : 'X relativo'
   $('#yLabel').textContent = box ? 'Y' : 'Y relativo'
@@ -60,11 +62,14 @@ addEventListener('message', e => {
   picker.replaceChildren()
   handles.replaceChildren()
   for (const item of objects) {
-    picker.add(new Option(item.kind==='model' ? '3D · '+item.id : item.text || 'Texto vacío', item.id))
+    const name=item.shape ? (shapes[item.shape] ?? 'Curva') + ' · '+(item.text || item.name || item.id.slice(-4)) :
+      item.kind==='model' ? '3D · '+item.id : item.text || 'Texto vacío'
+    picker.add(new Option(name,item.id))
     const box=document.createElement('div')
     box.dataset.id=item.id
     Object.assign(box.style,{left:(item.x-6)/19.2+'%',top:(item.y-8)/10.8+'%',
-      width:(item.w+12)/19.2+'%',height:(item.h+16)/10.8+'%',zIndex:item.box ? 3 : item.kind==='text'?2:1})
+      width:(item.w+12)/19.2+'%',height:(item.h+16)/10.8+'%',transform:'rotate('+(item.angle || 0)+'deg)',
+      zIndex:item.shape && item.anchor && item.w*item.h>120000 ? 1 : item.box ? 3 : 2})
     if (item.kind==='text') {
       box.title='Doble clic para editar'
       const grip=document.createElement('span')
@@ -74,7 +79,7 @@ addEventListener('message', e => {
     handles.append(box)
   }
   if (restoring || !current()) {
-    choose(current()?.id ?? objects[0]?.id)
+    choose(current()?.id ?? objects.find(o=>o.kind==='model' || o.text?.startsWith('# '))?.id ?? objects[0]?.id)
     restoring = false
   }
   else {
@@ -126,7 +131,10 @@ handles.ondblclick=e=>{
     const rect=handles.getBoundingClientRect()
     const x=(e.clientX-rect.left)*1920/rect.width
     const y=(e.clientY-rect.top)*1080/rect.height
-    if (x>=item.x-6 && x<=item.x+item.w+6 && y>=item.y-8 && y<=item.y+item.h+8) editOnCanvas(item)
+    const angle=(item.angle || 0)*Math.PI/180
+    const dx=x-item.x-item.w/2, dy=y-item.y-item.h/2
+    if (Math.abs(dx*Math.cos(angle)+dy*Math.sin(angle))<=item.w/2+6 &&
+        Math.abs(dy*Math.cos(angle)-dx*Math.sin(angle))<=item.h/2+8) editOnCanvas(item)
   }
 }
 handles.onpointerdown=e=>{
@@ -144,7 +152,10 @@ handles.onpointermove=e=>{
   if(!drag) return
   const k=1920/handles.getBoundingClientRect().width
   const dx=(e.clientX-drag.x)*k, dy=(e.clientY-drag.y)*k
-  if (drag.resize) resizeBox(drag.w+dx,drag.h+dy,handles)
+  if (drag.resize) {
+    const a=(activeBox()?.angle || 0)*Math.PI/180
+    resizeBox(drag.w+dx*Math.cos(a)+dy*Math.sin(a),drag.h+dy*Math.cos(a)-dx*Math.sin(a),handles)
+  }
   else move(drag.dx+dx,drag.dy+dy)
 }
 handles.onlostpointercapture=()=>{drag=undefined;endGroup()}

@@ -1,29 +1,34 @@
 # Del primer ensayo al vídeo
 
-## Preparar el proyecto
+## Abrir el Taller
 
-Con Python y Chromium configurados según el README, ejecuta desde la carpeta de la herramienta los comandos siguientes. Para un proyecto existente omite la primera línea y sustituye las rutas.
+Con uv y Chromium configurados según el README, ejecuta desde la carpeta de la herramienta el siguiente comando. Puedes sustituir la ruta por otro .stg de confianza.
 
 ```sh
-uv run --frozen python stage.py init ../pieza
-uv run --frozen python stage.py build ../pieza ../prueba
-uv run --frozen python -m http.server 3000 --bind 127.0.0.1 --directory ../prueba
+uv run --frozen python stage_player.py example/Antes-del-gesto.stg --studio
 ```
 
-En Chromium abre el puerto 3000 de 127.0.0.1 y elige **Taller**. Si recibes una carpeta ya compilada, solo necesitas el último comando con esa carpeta.
+El Taller abre el archivo en una copia de trabajo local. Mantén abierta la terminal. A la izquierda están las diapositivas, en el centro el lienzo y a la derecha las propiedades de la selección. Los botones inferiores permiten avanzar, retroceder o ensayar el montaje.
+
+- **Abrir** o **Ctrl+O** carga otro .stg en la misma ventana. Guarda antes de cambiar de archivo. Abre solo archivos de confianza porque cada presentación puede incluir JavaScript.
+- **Guardar** o **Ctrl+S** genera una copia .stg con todos los recursos y notas, actualiza miniaturas, consola y PDF y descarga el resultado. Conserva el original en disco. La copia omite los vídeos y las tiras de revisión del montaje previo.
+- **Exportar** genera un PDF o un MP4 sin sonido a 24 fps con los cambios actuales. El vídeo necesita FFmpeg con libx264 y puede tardar varios minutos. También puedes descargar el manifiesto JSON con las notas privadas.
+- **Presentar** reproduce la diapositiva actual a pantalla completa con los cambios de esta pestaña. Usa las flechas para navegar y Esc para volver al Taller.
+
+La versión servida como carpeta estática permite descargar el JSON. Las operaciones de archivo requieren el servidor local de stage_player.py. Para guardar .stg y exportar PDF o vídeo utiliza el repositorio completo con uv.
 
 ## Montar sin editar código
 
 1. Pulsa una miniatura para situarte en una parada. Arrastra la barra para inspeccionar el recorrido y pulsa **Reproducir** para ensayarlo seguido. Al cruzar la mitad de una transición se selecciona el punto más cercano.
-2. Crea cuadros con **＋ Texto** o **＋ Texto libre**. Haz doble clic sobre el texto para escribir en el lienzo. El nombre del índice identifica el punto en la consola y algunas escenas también lo dibujan. Las notas son privadas. Las miniaturas son capturas de la última compilación.
+2. Crea cuadros con **Texto** o **Texto libre**. Haz doble clic sobre el texto para escribir en el lienzo. El nombre del índice identifica el punto en la consola y algunas escenas también lo dibujan. Las notas son privadas. Las miniaturas son capturas de la última compilación.
 3. **Entrada** controla los milisegundos desde el punto anterior. Empieza con 1200 ms para cambiar la composición o 3000 ms para una órbita. La primera parada carece de entrada. La curva suave de quinto grado reduce la aceleración al inicio y al final. Para material ya animado elige lineal.
 4. **Pausa en vídeo** fija cuánto tiempo se mantiene el punto en la reproducción continua y en el MP4. En la presentación en vivo decides tú cuándo avanzar. Deja tiempo para leer la frase en voz alta. Para evitar que el último fotograma quede fuera del vídeo, da a la última pausa al menos un fotograma.
-5. Activa **Margen 5 %**. Revisa esquinas, pies de gráfico y anotaciones. Es una guía privada. No aparece en la exportación.
-6. Pulsa **Descargar deck.json** antes de abandonar la pestaña. El navegador descarga una copia privada con la lista de puntos y sus campos, incluidas las notas. Los cambios viven en memoria y la consola original sigue intacta. Conserva el manifiesto original si tiene metadatos adicionales en la raíz.
+5. Activa **Márgenes**. Revisa esquinas, pies de gráfico y anotaciones. Es una guía privada. No aparece en la exportación.
+6. Pulsa **Guardar** antes de abandonar la pestaña. El navegador iniciará la descarga al terminar de regenerar las vistas.
 
-## Aplicar cambios
+## Compilación opcional desde el manifiesto
 
-En otra terminal, indica la ruta de la descarga y usa una carpeta de salida nueva. Conserva scene.js, scene.css y assets/ del proyecto. Puedes usar una carpeta compilada como fuente de estos tres elementos si suministras el manifiesto descargado.
+Si prefieres usar la terminal, elige **Exportar → Manifiesto JSON**. Conserva scene.js, scene.css y assets/ del proyecto. Indica la ruta de la descarga y usa una carpeta de salida nueva.
 
 ```sh
 uv run --frozen python stage.py build ../pieza ../corte-02 --manifest ~/Downloads/deck.json --review
@@ -42,11 +47,11 @@ Pulsa una miniatura para detenerte exactamente en un punto. Arrastra un rótulo 
 
 ### Texto y formato
 
-- Pulsa **＋ Texto** para crear un cuadro en la diapositiva actual. Escribe una o varias líneas. Con **Esc**, **Ctrl+Intro** o un clic fuera terminas la edición. Para volver a escribir haz doble clic en el cuadro o usa el campo **Texto**.
-- En **Estilos de texto de la presentación** elige la fuente, el tamaño, el peso y el color de cada estilo. El cambio se aplica a todos los cuadros Markdown del documento. Coloca un espacio después de `#` o `##`. El selector **Formato** cambia el estilo de la primera línea.
-- En **＋ Texto libre** puedes escoger fuente, tamaño, peso y color propios. Los signos de Markdown se muestran literalmente. Para que la tipografía se conserve en otro ordenador, elige una fuente incluida en la escena o instalada en ambos equipos.
+- Pulsa **Texto** para crear un cuadro en la diapositiva actual. Escribe una o varias líneas. Con **Esc**, **Ctrl+Intro** o un clic fuera terminas la edición. Para volver a escribir haz doble clic en el cuadro o usa el campo **Texto**.
+- En **Estilos de texto** elige la fuente, el tamaño, el peso y el color de cada estilo. El cambio se aplica a todos los cuadros Markdown del documento. Coloca un espacio después de `#` o `##`. El selector **Formato** cambia el estilo de la primera línea.
+- En **Texto libre** puedes escoger fuente, tamaño, peso y color propios. Los signos de Markdown se muestran literalmente. Para que la tipografía se conserve en otro ordenador, elige una fuente incluida en la escena o instalada en ambos equipos.
 - Arrastra el cuadro para colocarlo. Arrastra la esquina inferior derecha para redimensionarlo o escribe **Ancho** y **Alto**. Si aparece el aviso de recorte, aumenta la altura o reduce el tamaño de letra. Puedes alinear el texto a la izquierda, al centro o a la derecha.
-- Pulsa **Eliminar texto** o **Supr** con el cuadro seleccionado en el lienzo. Los rótulos que la escena registra también se pueden editar. Si les aplicas Markdown, dimensiones o alineación propias pasan a ser cuadros fijos sobre la escena en ese punto. Los textos incrustados en imágenes o vídeos quedan fuera del editor.
+- Pulsa el icono de papelera o **Supr** con el cuadro seleccionado en el lienzo. Los rótulos que la escena registra también se pueden editar. Si les aplicas Markdown, dimensiones o alineación propias pasan a ser cuadros fijos sobre la escena en ese punto. Los textos incrustados en imágenes o vídeos quedan fuera del editor.
 
 Prueba estas tres líneas en un cuadro Markdown amplio.
 
@@ -56,6 +61,12 @@ Prueba estas tres líneas en un cuadro Markdown amplio.
 Un gesto **breve** y una pausa *larga*.
 ```
 
+### Figuras y líneas
+
+Pulsa **Figuras** y elige rectángulo, elipse, rombo, triángulo, línea o flecha. **Línea** también está en la barra superior. Arrastra la figura para moverla y la esquina inferior derecha para redimensionarla. Usa el panel de propiedades para cambiar el giro, el relleno, el borde, el grosor, la opacidad y el tipo de trazo. Los rectángulos admiten esquinas redondeadas. Haz doble clic para poner texto dentro.
+
+Las curvas animadas mantienen la trayectoria que calcula la escena. El Taller permite modificar su trazo y sus dimensiones. En diapositivas con muchos elementos superpuestos usa **Capa activa**. Los estilos globales se ajustan en **Estilos de texto**. Cada cuadro puede tener una escala de letra y un color propios. Desactiva **Color propio** para recuperar el color global.
+
 ### AutoSmooth
 
 Selecciona el modelo en **Capa activa**. Debajo de **Giro** puedes activar **AutoSmooth** y mover **Ángulo de suavizado**. Compara los reflejos en el mismo plano. Reduce el ángulo para conservar aristas y súbelo para disimular facetas. Apagar el interruptor muestra caras planas y conserva el último ángulo. **Original** recupera las normales iniciales. Se guarda por modelo y por diapositiva. El control aparece en mallas que registran su ángulo y aplican el ajuste. Consulta [CAPAS.md](CAPAS.md) para integrar una malla.
@@ -64,9 +75,4 @@ Selecciona el modelo en **Capa activa**. Debajo de **Giro** puedes activar **Aut
 
 **Ctrl+Z** deshace y **Ctrl+Mayús+Z** rehace. En macOS usa **⌘** en lugar de Ctrl. También puedes usar los botones de la cabecera. Un arrastre completo cuenta como un cambio. El historial conserva hasta 200 cambios en la pestaña y se vacía al recargar.
 
-Para guardar, descarga el manifiesto desde el Taller y crea un nuevo .stg. El archivo que abriste se conserva intacto.
-
-```sh
-uv run --frozen python stage.py pack ../charla.stg ../editada.stg --manifest ../deck.json
-uv run --frozen python stage.py open ../editada.stg
-```
+Los cambios viven en memoria hasta que pulses **Guardar**. Conserva la última descarga .stg para seguir trabajando otro día.

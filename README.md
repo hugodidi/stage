@@ -4,23 +4,33 @@ Base experimental para presentaciones web programables. El repositorio mantiene 
 
 ## Herramientas de autoría
 
-- [Taller para el ponente](docs/TALLER.md) permite crear cuadros Markdown o de texto libre, editarlos con doble clic, ajustar AutoSmooth en mallas compatibles y deshacer o rehacer cambios.
+- [Taller para el ponente](docs/TALLER.md) permite editar textos, figuras y líneas, ajustar AutoSmooth en mallas compatibles, guardar .stg y exportar PDF, MP4 o JSON.
 - [Guía de dirección](docs/DIRECCION.md) incluye ejemplos de animación reversible, gráficos y secuencias prerrenderizadas.
 - [Skill stage-author](.agents/skills/stage-author/SKILL.md) describe la creación, revisión y entrega desde un proyecto externo.
 
-## Abrir una presentación
+## Abrir el Taller completo
+
+Desde el repositorio con uv y Chromium instalados ejecuta el siguiente comando.
+
+```sh
+uv run --frozen python stage_player.py example/Antes-del-gesto.stg --studio
+```
+
+**Abrir** carga otra presentación. **Guardar** descarga una copia .stg y regenera el PDF y las miniaturas. **Exportar** permite obtener PDF, vídeo MP4 con FFmpeg o el manifiesto JSON. **Presentar** muestra los cambios en pantalla completa. El Taller utiliza el servidor local de stage_player.py y las dependencias de este repositorio.
+
+## Reproducción portátil
 
 Un archivo .stg es un ZIP de STAGE v1. Contiene stage.json, los archivos editables en source/ y la presentación compilada en player/. La identificación interna comprueba formato y versión, sin autenticar al autor. Abre solo archivos de confianza. El lanzador necesita Python 3.11 o posterior y un navegador moderno. Las escenas WebGL 2 necesitan aceleración gráfica para una reproducción fluida.
 
-| Sistema | Abrir directamente en el Taller |
+| Sistema | Abrir la presentación |
 |---|---|
-| Windows | `py stage_player.py charla.stg --studio` |
-| macOS y Linux | `python3 stage_player.py charla.stg --studio` |
-| Con uv | `uv run --no-project --python 3.12 stage_player.py charla.stg --studio` |
+| Windows | `py stage_player.py charla.stg` |
+| macOS y Linux | `python3 stage_player.py charla.stg` |
+| Con uv | `uv run --no-project --python 3.12 stage_player.py charla.stg` |
 
-Puedes probar la versión incluida en el repositorio con `uv run --frozen python stage_player.py example/Antes-del-gesto.stg --studio`. Cada paquete incluye su propio Taller. Para actualizar una presentación antigua recompílala con `uv run --frozen python stage.py pack ../charla.stg ../actualizada.stg`.
+Cada paquete incluye su propio Taller. El reproductor del repositorio usa la interfaz local actualizada al abrirlo. Para actualizar una presentación antigua recompílala con `uv run --frozen python stage.py pack ../charla.stg ../actualizada.stg`.
 
-Omite --studio para presentar. El lanzador extrae una copia temporal y abre un servidor en la interfaz local. Mantén abierta la terminal y termina con Ctrl+C. Se ha probado en Linux con Chromium. Queda por comprobar Windows y macOS.
+El lanzador extrae una copia temporal y abre un servidor en la interfaz local. Mantén abierta la terminal y termina con Ctrl+C. Se ha probado en Linux con Chromium. Queda por comprobar Windows y macOS.
 
 ## Compilar con uv
 

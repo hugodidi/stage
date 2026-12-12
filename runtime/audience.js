@@ -13,7 +13,7 @@ function paint(value) {
   position = value
   layers.begin(value)
   scene.draw(value)
-  StageText.render(screenRoot, points[Math.round(value)], globalThis.stageTextStyles, layers.items)
+  StageText.render(screenRoot, points[Math.round(value)], globalThis.stageTextStyles, layers.items, layers.placed)
   screenRoot.dataset.position = String(value)
 }
 
@@ -50,6 +50,7 @@ addEventListener('message', e => {
     Object.assign(point, e.data.visible)
   }
   if (e.data.type === "preview") {
+    cancelAnimationFrame(frame)
     paint(e.data.index)
     if (Number.isInteger(position)) controller.postMessage({type:"layers", items:layers.items, position, revision:e.data.revision}, location.origin)
   }

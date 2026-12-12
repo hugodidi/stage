@@ -1,7 +1,7 @@
 // Scene authors register logical objects, never display-only selection boxes.
 function createLayers(root, points) {
   let position = 0
-  const items = []
+  const items = [], placed = []
   function state(id) {
     const left = Math.floor(position), right = Math.ceil(position)
     const a = points[left].layers?.[id] || {}, b = points[right].layers?.[id] || {}
@@ -50,5 +50,11 @@ function createLayers(root, points) {
     items.push({id,kind:'text',field,text:el.textContent,x:(box.x-frame.x)*k,
                 y:(box.y-frame.y)*k,w:box.width*k,h:box.height*k})
   }
-  return {model,label,dom,items,begin(t){items.length=0;position=t}}
+  // An animated scene can retain its timing, clipping and depth order for editable shapes.
+  function place(ctx, box, path) {
+    if (box.shape) StageText.shape(ctx,box,path)
+    const matrix=ctx.getTransform()
+    placed.push({...box,x:box.x+matrix.e,y:box.y+matrix.f,alpha:ctx.globalAlpha})
+  }
+  return {model,label,dom,items,placed,place,begin(t){items.length=placed.length=0;position=t}}
 }

@@ -157,6 +157,7 @@ class SurfaceTests(unittest.TestCase):
                 expect(rows).to_have_count(3)
                 page.click('#undo')
                 expect(rows).to_have_count(4)
+                page.click('[popovertarget="exports"]')
                 with page.expect_download() as save:
                     page.click('#save')
                 data = json.loads(save.value.path().read_text())
@@ -199,4 +200,63 @@ class SurfaceTests(unittest.TestCase):
                 expect(scene).to_have_text('74°')
                 page.select_option('#point', index=1)
                 expect(scene).to_have_text('38°')
+                browser.close()
+
+    def test_workshop_files_and_figures(self):
+        from stage_player import Workshop
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle, source = root / 'build', root / 'source'
+            shutil.copytree(ROOT / 'starter', source)
+            (source/'deck.json').write_text(json.dumps({'version':1, 'points':[
+                {'title':'Prueba', 'notes':'solo para el ponente', 'holdMs':250}]}))
+            build(source, bundle)
+            archive = root / 'original.stg'
+            pack(source, bundle, archive)
+            workshop = Workshop(root, archive)
+            with serve(bundle, workshop) as url, sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
+                page = browser.new_page()
+                errors = []
+                page.on('pageerror', lambda error: errors.append(str(error)))
+                page.goto(url + 'studio.html')
+                expect(page.locator('#filename')).to_have_text('original.stg')
+                expect(page.locator('#handles div').first).to_be_visible()
+                page.click('[popovertarget=shapes]')
+                page.click('#shapes [data-shape=rect]')
+                expect(page.locator('#shapeType')).to_have_value('rect')
+                page.fill('#copy', 'Figura')
+                page.fill('#strokeWidth', '8')
+                page.fill('#angle', '17')
+                page.select_option('#dash', 'dashed')
+                page.select_option('#shapeType', 'diamond')
+                page.uncheck('#hasFill')
+                page.keyboard.press('Control+z')
+                expect(page.locator('#hasFill')).to_be_checked()
+                page.click('.toolbar > [data-shape=line]')
+                expect(page.locator('#shapeType')).to_have_value('line')
+                page.select_option('#shapeType', 'arrow')
+                expect(page.frame_locator('iframe').locator('[data-stage-text] canvas')).to_have_count(2)
+                with page.expect_download(timeout=60000) as saving:
+                    page.keyboard.press('Control+s')
+                saved = root / 'saved.stg'
+                saving.value.save_as(saved)
+                with ZipFile(saved) as z:
+                    boxes = json.loads(z.read('source/deck.json'))['points'][0]['textBoxes']
+                    self.assertEqual([box['shape'] for box in boxes], ['diamond', 'arrow'])
+                    self.assertEqual(boxes[0]['strokeWidth'], 8)
+                    self.assertNotIn(b'solo para el ponente', z.read('player/public.js'))
+                page.on('dialog', lambda dialog: dialog.accept())
+                page.set_input_files('#file', saved)
+                expect(page.locator('#filename')).to_have_text('saved.stg', timeout=15000)
+                expect(page.frame_locator('iframe').locator('[data-stage-text] canvas')).to_have_count(2)
+                for kind in (['pdf','mp4'] if shutil.which('ffmpeg') else ['pdf']):
+                    page.click('[popovertarget=exports]')
+                    with page.expect_download(timeout=60000) as saving:
+                        page.click('[data-kind='+kind+']')
+                    header = saving.value.path().read_bytes()[:12]
+                    self.assertIn(b'%PDF' if kind == 'pdf' else b'ftyp', header)
+                with ZipFile(archive) as z:
+                    self.assertNotIn(b'textBoxes', z.read('source/deck.json'))
+                self.assertEqual(errors, [])
                 browser.close()

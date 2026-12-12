@@ -58,6 +58,7 @@ class StageTest(unittest.TestCase):
                 expect(page.frame_locator('iframe').locator('h1')).to_have_text('Gamma')
                 page.locator('#scrub').fill('750')
                 expect(page.frame_locator('iframe').locator('#screen')).to_have_attribute('data-position','0.5')
+                page.click('[popovertarget="exports"]')
                 with page.expect_download() as save:
                     page.click('#save')
                 saved = json.loads(save.value.path().read_text())

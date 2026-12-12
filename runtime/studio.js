@@ -20,7 +20,8 @@ function seek(ms) {
 function stop() {
   cancelAnimationFrame(animation)
   animation = undefined
-  $('#play').textContent = 'Reproducir'
+  icon($('#play'),'play')
+  $('#play').title='Reproducir'
 }
 
 function seekPoint(i) {
@@ -38,6 +39,9 @@ function select(i) {
 
 function showFields(i) {
   selected = i
+  $('#previous').disabled=i===0
+  $('#next').disabled=i===points.length-1
+  if ($('footer').offsetWidth) titles[i].parentElement.scrollIntoView({block:'nearest'})
   $('#point').selectedIndex = i
   titles.forEach((title,j) => title.parentElement.setAttribute('aria-current', i === j))
   const point = {caption:'', notes:'', durationMs:800, holdMs:2000, ease:'smooth', ...points[i]}
@@ -69,7 +73,8 @@ $('#play').onclick = () => {
   clearHandles()
   const offset = Number(slider.value) >= track.duration ? 0 : Number(slider.value)
   const start = performance.now()
-  $('#play').textContent = 'Pausa'
+  icon($('#play'),'pause')
+  $('#play').title='Pausa'
   function step(now) {
     const ms = offset + now - start
     seek(ms)
@@ -98,6 +103,7 @@ function publish() {
   track = Motion.timeline(points)
   screenFrame.contentWindow.postMessage({type:'edit', selected, visible, styles}, location.origin)
   seekPoint(selected)
+  updateStatus()
   $('#undo').disabled = !undo.length
   $('#redo').disabled = !redo.length
 }
@@ -152,20 +158,11 @@ form.oninput = e => {
   const value = field.type === 'number' ? field.valueAsNumber : field.value
   changePoint({[field.id]:value}, field.tagName === 'SELECT' ? null : field)
 }
-$('#save').onclick = () => {
-  if (!form.reportValidity()) return
-  const file = new Blob([JSON.stringify({version:1,points,textStyles:styles},null,2)],{type:'application/json'})
-  const link = document.createElement('a')
-  link.download = 'deck.json'
-  link.href = URL.createObjectURL(file)
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-  endGroup()
-  savedStyles = styles
-  saved = points.slice()
-}
+$('#previous').onclick=()=>select(Math.max(0,selected-1))
+$('#next').onclick=()=>select(Math.min(points.length-1,selected+1))
+$('#count').textContent=points.length
 addEventListener('beforeunload', e => {
-  if (styles !== savedStyles || points.some((point,i) => point !== saved[i])) { e.preventDefault(); e.returnValue = true }
+  if (changed()) { e.preventDefault(); e.returnValue = true }
 })
 addEventListener('message', e => {
   if (e.source === screenFrame.contentWindow && e.data.type === 'ready') select(0)

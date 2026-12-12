@@ -1,37 +1,73 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STAGE · Taller</title>
-<link rel="stylesheet" href="control.css">
 <link rel="stylesheet" href="studio.css">
-<header><strong><i></i> STAGE</strong><span>Taller</span>
-<a href="index.html">Consola</a>
+<header>
+<strong><i></i>STAGE</strong><span id="filename">Taller</span><span id="status" role="status"></span>
 <div class="history">
-<button id="undo" aria-keyshortcuts="Control+z Meta+z" title="Ctrl+Z" disabled>↶ Deshacer</button>
-<button id="redo" aria-keyshortcuts="Control+Shift+z Meta+Shift+z" title="Ctrl+Mayús+Z" disabled>↷ Rehacer</button>
+<button id="undo" data-icon="undo" aria-label="Deshacer" aria-keyshortcuts="Control+z Meta+z" title="Deshacer · Ctrl+Z" disabled></button>
+<button id="redo" data-icon="redo" aria-label="Rehacer" aria-keyshortcuts="Control+Shift+z Meta+Shift+z" title="Rehacer · Ctrl+Mayús+Z" disabled></button>
 </div>
-<button id="save" class="active">Descargar deck.json</button></header>
+<button id="openFile" data-icon="folder">Abrir</button><input id="file" type="file" accept=".stg" hidden>
+<button id="saveProject" data-icon="save" title="Guardar una copia · Ctrl+S">Guardar</button>
+<button popovertarget="exports" data-icon="export" class="outlined">Exportar</button>
+<div popover id="exports">
+<button data-kind="pdf" data-icon="page">Documento PDF</button>
+<button data-kind="mp4" data-icon="film">Vídeo MP4 · 24 fps</button>
+<button id="save" data-icon="code">Manifiesto JSON</button>
+</div>
+<button id="present" data-icon="play" class="primary">Presentar</button>
+</header>
 <main>
-<section>
-<div class="label"><span>Montaje</span><button id="addText" class="active">＋ Texto</button><button id="addFree">＋ Texto libre</button><label><input id="safe" type="checkbox"> Margen 5 %</label></div>
+<section class="rail">
+<div class="section-title">Diapositivas <span id="count"></span></div>
+<footer></footer>
+</section>
+<section class="workspace">
+<div class="toolbar">
+<button id="addText" data-icon="type" title="Texto Markdown">Texto</button>
+<button id="addFree" data-icon="free">Texto libre</button>
+<button data-icon="shapes" popovertarget="shapes">Figuras <span>⌄</span></button>
+<div popover id="shapes"></div>
+<button data-icon="line" data-shape="line">Línea</button>
+<label class="safe"><input id="safe" type="checkbox"> Márgenes</label>
+</div>
+<div class="board">
 <div class="preview"><iframe title="Escena" src="about:blank"></iframe><div id="handles" tabindex="0" aria-label="Mover capa con flechas"></div>
 <textarea id="inlineEdit" aria-label="Editar texto en el lienzo" hidden></textarea></div>
+</div>
 <nav>
-<button id="play">Reproducir</button>
+<button id="previous" data-icon="prev" title="Anterior" aria-label="Anterior"></button>
+<button id="play" data-icon="play" title="Reproducir" aria-label="Reproducir"></button>
+<button id="next" data-icon="next" title="Siguiente" aria-label="Siguiente"></button>
 <input type="range" min="0" step="1" value="0" id="scrub" aria-label="Posición en el montaje">
 <output></output>
 </nav>
 </section>
 <aside>
-<div class="label">Editar punto</div>
+<div class="section-title">Propiedades <a href="index.html">Consola</a></div>
 <select id="point" aria-label="Punto"></select>
 <details id="styles">
-<summary>Estilos de texto de la presentación</summary>
+<summary>Estilos de texto</summary>
 <label>Estilo<select id="role"><option value="title"># Título</option><option value="subtitle">## Subtítulo</option><option value="body">Cuerpo</option></select></label>
 <div id="globalFormat"></div>
 </details>
 <section id="inspector" hidden>
-<label>Capa activa<select id="object"></select></label>
+<div class="section-title">Capa activa<button id="removeText" data-icon="trash" aria-label="Eliminar" title="Eliminar · Supr"></button></div>
+<select id="object" aria-label="Capa activa"></select>
+<div id="shapePanel" hidden>
+<div class="pair"><label>Figura<select id="shapeType"></select></label><label>Giro (°)<input type="number" id="angle" min="-360" max="360"></label></div>
+<div class="pair">
+<label id="fillLabel"><input type="checkbox" id="hasFill"> Relleno<input type="color" id="fill"></label>
+<label><input type="checkbox" id="hasStroke"> Borde<input type="color" id="stroke"></label>
+</div>
+<div class="pair"><label>Trazo (px)<input id="strokeWidth" type="number" min="0.5" max="100" step="0.1"></label>
+<label>Estilo<select id="dash"><option value="">Continuo</option><option value="dashed">Guiones</option><option value="dotted">Puntos</option></select></label></div>
+<div class="pair"><label>Opacidad (%)<input type="number" min="0" max="100" id="opacity"></label>
+<label id="radiusLabel">Radio (px)<input type="number" min="0" max="540" id="radius"></label></div>
+</div>
 <div id="copyLabel">
+
 <label>Texto<textarea id="copy" rows="2"></textarea></label>
 <small id="textHint">Doble clic para editar en el lienzo. Usa # para título y ## para subtítulo.</small>
 <div class="pair">
@@ -41,12 +77,15 @@
 <label>Alineación<select id="align"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></label>
 </div>
 <div id="localFormat" hidden></div>
-<div class="pair"><label>Ancho<input id="width" type="number" min="40" max="1920"></label>
-<label>Alto<input id="height" type="number" min="24" max="1080"></label></div>
+<div class="pair" id="relativeStyle" hidden>
+<label>Escala de letra (%)<input id="fontScale" type="number" min="10" max="600" step="any"></label>
+<label><input type="checkbox" id="ownColor"> Color propio<input type="color" id="tint"></label></div>
 <small id="overflow" hidden>El texto se corta. Amplía el cuadro o reduce el tamaño.</small>
-<button id="removeText">Eliminar texto</button>
+
 </div>
-<div class="pair"><label><span id="xLabel">X relativo</span><input id="dx" type="number"></label><label><span id="yLabel">Y relativo</span><input id="dy" type="number"></label></div>
+<div id="dimensions"><div class="pair"><label>Ancho<input id="width" type="number" min="1" max="1920"></label>
+<label>Alto<input id="height" type="number" min="1" max="1080"></label></div>
+</div><div class="pair"><label><span id="xLabel">X relativo</span><input id="dx" type="number"></label><label><span id="yLabel">Y relativo</span><input id="dy" type="number"></label></div>
 <label id="scaleLabel">Escala <input id="size" type="range" min="10" max="300"></label>
 <label id="rotation">Giro <input id="yaw" type="range" min="-180" max="180"></label>
 <div id="surface" hidden>
@@ -57,6 +96,7 @@
 </div>
 <button type="button" id="resetLayer">Restablecer posición y escala</button></section>
 <form>
+<div class="section-title">Diapositiva</div>
 <label>Nombre en el índice<input id="title" required pattern=".*\S.*"></label>
 <label>Notas privadas<textarea id="notes" rows="3"></textarea></label>
 <div class="pair">
@@ -67,10 +107,9 @@
 <option value="linear">Lineal</option><option value="smooth">Suave</option>
 <option value="cinematic">Suave de quinto grado</option></select></label>
 </form>
-<p id="info" role="status">Los cambios se conservan en esta pestaña. Descarga el archivo y recompila para actualizar la consola y las exportaciones.</p>
 </aside>
 </main>
-<footer></footer>
+<div id="notice" role="status" hidden></div>
 <template id="typography">
 <div class="pair"><label>Fuente<input data-style="font" list="fonts" required></label>
 <label>Tamaño (px)<input data-style="size" type="number" min="8" max="720" required></label></div>
@@ -80,5 +119,6 @@
 </select></label><label>Color<input data-style="color" type="color"></label></div>
 </template>
 <datalist id="fonts"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>sans-serif</option><option>serif</option><option>monospace</option></datalist>
-<script src="text.js"></script><script src="private.js"></script><script src="motion.js"></script><script src="studio.js"></script><script src="inspector.js"></script><script src="text-editor.js"></script>
+<script src="text.js"></script><script src="private.js"></script><script src="motion.js"></script><script src="ui.js"></script><script src="studio.js"></script><script src="inspector.js"></script><script src="text-editor.js"></script>
+<script src="files.js"></script>
 </html>

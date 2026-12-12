@@ -67,3 +67,21 @@ Implementa `uploadBuffers` con el renderizador de tu escena. Crea una función `
 ## Cuadros superpuestos
 
 El Taller guarda los formatos en `textStyles` en la raíz de deck.json y los cuadros en `points[i].textBoxes`. Las claves de estilo son `title`, `subtitle` y `body`. Cada una admite `font`, `size`, `weight` y `color`. Un cuadro lleva identificador único `id`, texto `text`, esquina superior izquierda `x` e `y`, ancho `w`, alto `h` y alineación opcional `align`. El campo opcional `free` contiene un estilo completo para texto literal. El reproductor añade los cuadros sobre la escena del punto más cercano. No hace falta registrarlos en draw. Las etiquetas de escena reemplazadas o eliminadas quedan ocultas mediante `layers[id].hidden`.
+
+## Figuras y animación
+
+Los cuadros pueden llevar un atributo `shape` con valor `rect`, `ellipse`, `triangle`, `diamond`, `line` o `arrow`. Usa `fill` y `stroke` como colores hexadecimales o null, `strokeWidth` en píxeles, `opacity` entre 0 y 1, `angle` en grados y `dash` vacío, `dashed` o `dotted`. El radio de esquina de un rectángulo es `radius`. El campo `text` puede quedar vacío. `fontScale` multiplica el tamaño del estilo y `tint` sustituye su color en ese cuadro.
+
+Para controlar la animación desde una escena, añade un atributo `anchor` a los cuadros vinculados y llama a `layers.place` durante draw. Usa identificadores independientes del texto y conserva los valores del manifiesto al calcular cada fotograma. La escena decide en qué orden se dibujan las figuras. El texto se superpone y sigue la traslación y la opacidad del contexto.
+
+```js
+const box = points[i].textBoxes?.find(b => b.id === 'referencia')
+if (box) {
+  ctx.save()
+  ctx.globalAlpha = avance
+  layers.place(ctx, {...box, x:box.x + 60*(1-avance)})
+  ctx.restore()
+}
+```
+
+Para una curva de datos usa `shape: 'path'` y pasa como tercer argumento de `layers.place` la lista de pares de coordenadas normalizadas dentro del cuadro. El Taller mantiene el cálculo de la trayectoria en la escena.
