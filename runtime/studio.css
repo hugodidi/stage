@@ -5,7 +5,7 @@ body{margin:0}
 header,nav,.history,.toolbar,button,strong,.section-title,.safe{display:flex;align-items:center}
 header{height:60px;padding:0 20px;gap:6px;border-bottom:1px solid var(--line);background:var(--panel)}
 strong{gap:9px;font-size:16px;letter-spacing:1.6px}
-i{width:26px;height:26px;border-radius:50%;background:repeating-linear-gradient(115deg,#79adff 0 5px,transparent 5px 8px)}
+i{width:26px;height:26px;background:url(logo.svg) center/contain no-repeat}
 #filename{margin:0 5px 0 14px;padding-left:18px;border-left:1px solid #444d5c;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status{font-size:11px;color:var(--muted)}
 .history{margin-left:auto;border-right:1px solid var(--line);padding-right:10px}

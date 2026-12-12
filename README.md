@@ -1,3 +1,5 @@
+<p align="center"><img src="runtime/logo.svg" width="128" alt=""></p>
+
 # STAGE
 
 Base experimental para presentaciones web programables. El repositorio mantiene el reproductor, el compilador y una plantilla sintética. Crea y versiona cada presentación en su propio directorio externo.
