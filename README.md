@@ -44,7 +44,7 @@ El lanzador extrae una copia temporal y abre un servidor en la interfaz local. M
 
 ## Compilar con uv
 
-Instala uv y ejecuta estos comandos desde el repositorio. Usa Chromium en PATH, especifica su ruta en la variable CHROMIUM o instala la versión de Playwright con `uv run --frozen playwright install chromium`. La primera instalación requiere conexión.
+Instala uv y ejecuta estos comandos desde el repositorio. Usa Chromium en PATH, especifica su ruta en la variable CHROMIUM o instala la versión de Playwright con `uv run --frozen playwright install chromium`. Si no hay ninguno, se usa Google Chrome del sistema. La primera instalación requiere conexión.
 
 ```sh
 uv sync --frozen

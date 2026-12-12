@@ -11,6 +11,24 @@ from stage import ROOT, build, read_project, serve
 
 
 class StageTest(unittest.TestCase):
+    def test_browser_executable(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import stage
+        installed = {'chromium': None, 'google-chrome': '/opt/chrome'}
+        missing = SimpleNamespace(chromium=SimpleNamespace(executable_path='/missing/playwright/chrome'))
+        with tempfile.NamedTemporaryFile() as bundled, \
+                patch.object(stage.shutil, 'which', side_effect=installed.get):
+            present = SimpleNamespace(chromium=SimpleNamespace(executable_path=bundled.name))
+            with patch.dict(os.environ, {'CHROMIUM': '/custom/chromium'}):
+                self.assertEqual(stage.browser_executable(missing), '/custom/chromium')
+            with patch.dict(os.environ, {}, clear=True):
+                # Playwright's own build still wins when it is installed.
+                self.assertIsNone(stage.browser_executable(present))
+                self.assertEqual(stage.browser_executable(missing), '/opt/chrome')
+                installed['chromium'] = '/usr/bin/chromium'
+                self.assertEqual(stage.browser_executable(missing), '/usr/bin/chromium')
+
     def test_invalid_project(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)

@@ -42,6 +42,14 @@ def write_data(path, points, styles):
                     "globalThis.stageTextStyles = " + json.dumps(styles, ensure_ascii=True) + ";\n")
 
 
+def browser_executable(pw):
+    """CHROMIUM or chromium on PATH, then Playwright's own build, then the system Google Chrome."""
+    found = os.getenv("CHROMIUM") or shutil.which("chromium")
+    if found or Path(pw.chromium.executable_path).exists():
+        return found
+    return shutil.which("google-chrome")
+
+
 def build(project, out, movie=False, fps=24, *, review=False, manifest=None, smooth_angle=45):
     deck = read_deck(project, manifest)
     points, styles = deck["points"], deck.get("textStyles", {})
@@ -79,7 +87,7 @@ def capture(target, count, movie=False, fps=24, review=False):
     errors = []
     pages = []
     with serve(target) as url, sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
+        browser = pw.chromium.launch(executable_path=browser_executable(pw))
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("requestfailed", lambda request: errors.append(request.url))
