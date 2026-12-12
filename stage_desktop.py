@@ -34,12 +34,12 @@ def confirm(message):
 
 def browser_session(page, url):
     # The window-management permission is scoped to the loopback origin of this run.
+    # A persistent context is the browser's default context. Chrome rejects that context's id in
+    # Browser.* commands ("Failed to find browser context"), and omitting the id targets it.
     session = page.context.new_cdp_session(page)
-    context_id = session.send('Target.getTargetInfo')['targetInfo']['browserContextId']
-    session.send('Browser.setDownloadBehavior', {'browserContextId':context_id, 'behavior':'default'})
+    session.send('Browser.setDownloadBehavior', {'behavior':'default'})
     session.send('Browser.setPermission', {
-        'browserContextId':context_id, 'origin':url, 'permission':{'name':'window-management'},
-        'setting':'granted'})
+        'origin':url, 'permission':{'name':'window-management'}, 'setting':'granted'})
     page.context.add_init_script('window.stageDesktop = true')
     return session
 
