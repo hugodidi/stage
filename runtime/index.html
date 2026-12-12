@@ -1,22 +1,16 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STAGE · Ponente</title>
+<link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="control.css">
-<header><strong><i></i> STAGE</strong><span>Consola del ponente</span><a href="studio.html">Taller</a><time>00:00</time><button id="open">Abrir pantalla pública</button></header>
+<body class="presenting">
 <main>
-<section>
-<div class="label"><span id="status">Ensayo</span><span id="counter"></span></div>
-<div class="preview"><img id="still" alt=""><iframe title="Ensayo" src="about:blank"></iframe></div>
-<nav><button id="back" aria-label="Anterior">←</button><button id="next">Avanzar　→</button>
-<button id="pause">Pausa</button><button id="black">Pantalla negra</button></nav>
-</section>
-<aside>
-<div class="label">A continuación</div>
-<img id="upcoming" alt="">
-<h3></h3><hr>
-<div class="label">Notas privadas</div>
-<h2></h2><p></p>
-</aside>
-</main>
+<section class="rail">
+<div class="section-title">Diapositivas <span id="count"></span></div>
 <footer></footer>
+</section>
+<section class="workspace">
+<div class="board"><div class="preview"><img id="still" alt="" hidden><iframe title="Ensayo" src="about:blank"></iframe></div></div>
+</section>
+</main>
 <script src="private.js"></script><script src="control.js"></script></html>

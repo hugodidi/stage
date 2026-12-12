@@ -2,6 +2,7 @@
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STAGE · Taller</title>
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="control.css">
 <header>
 <strong><i></i>STAGE</strong><span id="filename">Taller</span><span id="status" role="status"></span>
 <div class="history">
@@ -16,7 +17,11 @@
 <button data-kind="mp4" data-icon="film">Vídeo MP4 · 24 fps</button>
 <button id="save" data-icon="code">Manifiesto JSON</button>
 </div>
-<button id="present" data-icon="play" class="primary">Presentar</button>
+<button id="present" data-icon="play" class="primary" popovertarget="presentModes">Presentar <span>⌄</span></button>
+<div popover id="presentModes">
+<button id="presentSingle" data-icon="screen"><span>Una ventana<small>Pantalla completa</small></span></button>
+<button id="presentDual" data-icon="dual"><span>Dos ventanas<small>Notas privadas y pantalla pública</small></span></button>
+</div>
 </header>
 <main>
 <section class="rail">
@@ -45,7 +50,7 @@
 </nav>
 </section>
 <aside>
-<div class="section-title">Propiedades <a href="index.html">Consola</a></div>
+<div class="section-title">Propiedades <button id="rehearse" title="Ensayar con notas privadas">Consola</button></div>
 <select id="point" aria-label="Punto"></select>
 <details id="styles">
 <summary>Estilos de texto</summary>
@@ -120,5 +125,5 @@
 </template>
 <datalist id="fonts"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>sans-serif</option><option>serif</option><option>monospace</option></datalist>
 <script src="text.js"></script><script src="private.js"></script><script src="motion.js"></script><script src="ui.js"></script><script src="studio.js"></script><script src="inspector.js"></script><script src="text-editor.js"></script>
-<script src="files.js"></script>
+<script src="files.js"></script><script src="control.js"></script>
 </html>

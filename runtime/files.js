@@ -81,28 +81,8 @@ $('#saveProject').onclick=()=>fileAction('stg')
 $('#save').onclick=()=>fileAction('json')
 for (const button of document.querySelectorAll('[data-kind]')) button.onclick=()=>fileAction(button.dataset.kind)
 addEventListener('keydown',e=>{
-  if (!(e.ctrlKey || e.metaKey)) return
+  if (presenter.active || !(e.ctrlKey || e.metaKey)) return
   const action={o:'openFile',s:'saveProject'}[e.key.toLowerCase()]
   if (action) { e.preventDefault(); $('#'+action).click() }
-})
-$('#present').onclick=async()=>{
-  stop()
-  seekPoint(selected)
-  await screenFrame.requestFullscreen()
-  screenFrame.contentWindow.focus()
-}
-addEventListener('message',e=>{
-  if (e.source!==screenFrame.contentWindow || e.origin!==location.origin ||
-      e.data.type!=='key' || !document.fullscreenElement) return
-  const step = ['ArrowRight','PageDown',' '].includes(e.data.key) ? 1 :
-    ['ArrowLeft','PageUp'].includes(e.data.key) ? -1 : 0
-  if (step && points[selected+step]) {
-    clearHandles()
-    showFields(selected+step)
-    screenFrame.contentWindow.postMessage({type:'state',index:selected},location.origin)
-  }
-})
-document.addEventListener('fullscreenchange',()=>{
-  if (!document.fullscreenElement) select(selected)
 })
 initializeFiles().catch(()=>notifyUser('Modo de previsualización estática.'))

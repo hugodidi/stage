@@ -60,7 +60,7 @@ points.forEach(({title},i) => {
   label.textContent = (i+1)+' · '+title
   titles.push(label)
   button.append(image, label)
-  button.onclick = () => select(i)
+  button.onclick = () => presenter.active ? presenter.go(i,true) : select(i)
   $('footer').append(button)
   $('#point').add(new Option(label.textContent))
 })
@@ -148,7 +148,7 @@ function restore(back) {
 $('#undo').onclick = () => restore(true)
 $('#redo').onclick = () => restore(false)
 addEventListener('keydown', e => {
-  if (e.isComposing || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return
+  if (presenter.active || e.isComposing || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return
   e.preventDefault()
   restore(!e.shiftKey)
 })

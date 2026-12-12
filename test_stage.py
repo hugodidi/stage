@@ -107,3 +107,58 @@ class StageTest(unittest.TestCase):
                 expect(page.frame_locator('iframe').locator('h1')).to_have_text('Torsión')
                 self.assertEqual(errors, [])
                 browser.close()
+
+    def test_presenter_modes_from_editor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'bundle'
+            build(ROOT / 'starter', out)
+            with serve(out) as url, sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
+                page = browser.new_page()
+                errors = []
+                page.context.on('weberror', lambda error: errors.append(str(error)))
+                page.goto(url + 'studio.html')
+                expect(page.locator('#object')).to_be_visible()
+                expect(page.locator('#speakerNotes')).to_be_hidden()
+                page.select_option('#point', index=1)
+                page.fill('#title', 'Cambio pendiente')
+                page.fill('#notes', 'Solo para el ponente')
+                page.click('#present')
+                with page.expect_popup() as popup:
+                    page.click('#presentDual')
+                public = popup.value
+                expect(public.locator('h1')).to_have_text('Cambio pendiente')
+                self.assertTrue(public.evaluate("points.every(p=>!('notes' in p))"))
+                expect(page.locator('#speakerNotes p')).to_have_text('Solo para el ponente')
+                expect(page.locator('#speakerNotes h3')).to_have_text('Torsión')
+                expect(page.locator('#counter')).to_have_text('2 / 3')
+                public.keyboard.press('ArrowRight')
+                expect(page.locator('#counter')).to_have_text('3 / 3')
+                expect(public.locator('#screen')).to_have_attribute('data-position', '2')
+                page.keyboard.press('b')
+                expect(public.locator('#screen')).to_be_hidden()
+                page.keyboard.press('b')
+                expect(public.locator('#screen')).to_be_visible()
+                page.click('#single')
+                page.wait_for_function('document.fullscreenElement === document.querySelector("iframe")')
+                self.assertTrue(public.is_closed())
+                page.keyboard.press('ArrowLeft')
+                expect(page.frame_locator('iframe').locator('h1')).to_have_text('Cambio pendiente')
+                with page.expect_popup() as popup:
+                    page.keyboard.press('2')
+                public = popup.value
+                expect(public.locator('h1')).to_have_text('Cambio pendiente')
+                expect(page.locator('#speakerNotes p')).to_have_text('Solo para el ponente')
+                public.close()
+                expect(page.locator('#onAir')).to_have_text('Ensayo privado')
+                page.click('#finish')
+                expect(page.locator('#speakerNotes')).to_be_hidden()
+                expect(page.locator('#notes')).to_have_value('Solo para el ponente')
+                page.click('#present')
+                page.click('#presentSingle')
+                page.wait_for_function('document.fullscreenElement === document.querySelector("iframe")')
+                page.evaluate('document.exitFullscreen()')
+                expect(page.locator('#title')).to_have_value('Cambio pendiente')
+                expect(page.locator('#undo')).to_be_enabled()
+                self.assertEqual(errors, [])
+                browser.close()

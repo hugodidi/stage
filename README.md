@@ -16,7 +16,7 @@ Desde el repositorio con uv y Chromium instalados ejecuta el siguiente comando.
 uv run --frozen python stage_player.py example/Antes-del-gesto.stg --studio
 ```
 
-**Abrir** carga otra presentación. **Guardar** descarga una copia .stg y regenera el PDF y las miniaturas. **Exportar** permite obtener PDF, vídeo MP4 con FFmpeg o el manifiesto JSON. **Presentar** muestra los cambios en pantalla completa. El Taller utiliza el servidor local de stage_player.py y las dependencias de este repositorio.
+**Abrir** carga otra presentación. **Guardar** descarga una copia .stg y regenera el PDF y las miniaturas. **Exportar** permite obtener PDF, vídeo MP4 con FFmpeg o el manifiesto JSON. **Presentar** permite elegir **Una ventana** a pantalla completa o **Dos ventanas** con consola privada y salida pública. Puedes cambiar de modo sin guardar ni perder la diapositiva. El Taller utiliza el servidor local de stage_player.py y las dependencias de este repositorio.
 
 ## Reproducción portátil
 
@@ -54,7 +54,7 @@ uv run --frozen python -m http.server 3000 --bind 127.0.0.1 --directory ../ensay
 
 Abre el puerto 3000 de 127.0.0.1 en Chromium. El servidor solo distribuye archivos locales. Para repetir la compilación elige otro destino nuevo. Para presentar sin Internet lleva el directorio completo, Python y Chromium ya instalados y una copia independiente de slides.pdf. Comprueba el PDF en otro visor.
 
-En la consola, abre la pantalla pública, muévela al proyector y pulsa F en esa ventana para entrar en pantalla completa. Esc sale de pantalla completa. Usa flechas izquierda/derecha, PageUp/PageDown o espacio para avanzar. P congela o reanuda la transición, B oculta la salida. El reloj mide el tiempo desde la apertura o el primer cambio en ensayo. Las miniaturas saltan al destino. Al cerrar la ventana pública se recupera el ensayo en la consola.
+Pulsa **Dos ventanas** o **2** para separar la proyección. Mueve la ventana pública al proyector y pulsa **F** dentro de ella para entrar en pantalla completa. Pulsa **Una ventana** o **1** en la consola para volver al modo de una sola pantalla. Esc sale de pantalla completa. Usa flechas izquierda/derecha, PageUp/PageDown o espacio para avanzar. P congela o reanuda la transición, B oculta la salida. El reloj mide el tiempo desde la apertura o el primer cambio en ensayo. Las miniaturas saltan al destino. Al cerrar la ventana pública se recupera el ensayo en la consola.
 
 **Privacidad.** El paquete de ensayo contiene notas privadas y todos los archivos de assets. Distribuye solo el PDF revisado. Usa únicamente proyectos de confianza. Las escenas son JavaScript con el mismo origen que la consola y sus permisos web. La política de contenido limita recursos, pero no aísla código hostil.
 

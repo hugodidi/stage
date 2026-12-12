@@ -7,7 +7,10 @@ fit()
 addEventListener('resize', fit)
 let position = 0, target = 0, frame
 const layers = createLayers(screenRoot, points)
-const scene = createScene(screenRoot, points, layers)
+const waiting = controller && location.hash === '#live'
+let scene
+if (waiting) screenRoot.style.visibility = 'hidden'
+else scene = createScene(screenRoot, points, layers)
 
 function paint(value) {
   position = value
@@ -42,6 +45,14 @@ async function show(index, instant = false, hold = false, black = false) {
 }
 addEventListener('message', e => {
   if (!controller || e.source !== controller || e.origin !== location.origin) return
+  if (waiting && e.data.type === 'start' && !scene) {
+    points.splice(0,points.length,...e.data.visible)
+    globalThis.stageTextStyles = e.data.styles
+    scene = createScene(screenRoot, points, layers)
+    show(e.data.index,true,e.data.hold,e.data.black)
+    return
+  }
+  if (!scene) return
   if (e.data.type === 'edit') {
     // Undo can remove an entire property, including the first edit to a layer.
     globalThis.stageTextStyles = e.data.styles
@@ -62,10 +73,10 @@ addEventListener('message', e => {
 addEventListener('keydown', e => {
   if (e.repeat) return
   if (e.key === 'f') return document.documentElement.requestFullscreen()
-  if (controller) return controller.postMessage({type:'key', key:e.key}, '*')
+  if (controller) return controller.postMessage({type:'key', key:e.key}, location.origin)
   const delta = ['ArrowRight','PageDown',' '].includes(e.key) ? 1 :
     ['ArrowLeft','PageUp'].includes(e.key) ? -1 : 0
   if (delta) show(Math.max(0, Math.min(points.length-1, target+delta)))
 })
-paint(0)
-controller?.postMessage({type:'ready'}, '*')
+if (!waiting) paint(0)
+controller?.postMessage({type:'ready'}, location.origin)

@@ -13,7 +13,7 @@ El Taller abre el archivo en una copia de trabajo local. Mantén abierta la term
 - **Abrir** o **Ctrl+O** carga otro .stg en la misma ventana. Guarda antes de cambiar de archivo. Abre solo archivos de confianza porque cada presentación puede incluir JavaScript.
 - **Guardar** o **Ctrl+S** genera una copia .stg con todos los recursos y notas, actualiza miniaturas, consola y PDF y descarga el resultado. Conserva el original en disco. La copia omite los vídeos y las tiras de revisión del montaje previo.
 - **Exportar** genera un PDF o un MP4 sin sonido a 24 fps con los cambios actuales. El vídeo necesita FFmpeg con libx264 y puede tardar varios minutos. También puedes descargar el manifiesto JSON con las notas privadas.
-- **Presentar** reproduce la diapositiva actual a pantalla completa con los cambios de esta pestaña. Usa las flechas para navegar y Esc para volver al Taller.
+- **Presentar** permite elegir entre una y dos ventanas desde la diapositiva actual. Incluye los cambios pendientes de guardar.
 
 La versión servida como carpeta estática permite descargar el JSON. Las operaciones de archivo requieren el servidor local de stage_player.py. Para guardar .stg y exportar PDF o vídeo utiliza el repositorio completo con uv.
 
@@ -39,7 +39,13 @@ Revisa storyboard.jpg, las tiras de review/ y slides.pdf antes de generar la ver
 
 ## En sala
 
-Abre la consola de la nueva compilación y prueba las flechas, P para pausar y B para pantalla negra. Mueve la ventana pública al proyector y pulsa F allí. Comprueba que las notas solo están en la pantalla privada. Cierra la ventana pública para ensayar la recuperación. Mantén una copia de slides.pdf fuera del equipo. No compartas la carpeta del ponente con el público.
+Para ensayar en privado, pulsa **Consola** en el panel de propiedades. Al presentar desde el Taller elige uno de estos modos.
+
+- **Presentar → Una ventana** ocupa la pantalla con la presentación. Pulsa **2** para abrir una ventana pública separada o **Esc** para volver al Taller.
+- **Presentar → Dos ventanas** conserva la consola en la pantalla del ponente. Mueve la ventana pública al proyector y pulsa **F** dentro de ella. Si el navegador bloquea la apertura, permite las ventanas emergentes para el servidor local de STAGE.
+- Para cambiar de dos ventanas a una, pulsa **Una ventana** o **1** en la consola. La ventana pública se cierra y la presentación ocupa la pantalla del ponente. El cambio conserva la diapositiva. Si cierras solo la ventana pública, la consola vuelve al ensayo privado. **Terminar** devuelve el control al Taller.
+
+La consola muestra la diapositiva actual, las notas privadas, el tiempo transcurrido y una vista de la siguiente diapositiva. Las miniaturas proceden del último guardado. Usa las flechas, **P** para pausar una transición y **B** para activar o desactivar la pantalla negra. Antes de empezar, configura el sistema en escritorio extendido y comprueba que el público solo ve la ventana de proyección. Si compartes pantalla por videollamada, comparte únicamente esa ventana. El archivo .stg y el manifiesto JSON contienen las notas.
 
 ## Componer una diapositiva
 

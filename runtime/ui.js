@@ -1,4 +1,6 @@
 const icons = {
+  screen:'M2 4h20v13H2Zm10 13v3m-5 0h10',
+  dual:'M2 4h14v11H2Zm7 11v4m-4 0h8M16 9h6v11h-7v-5',
   undo:'M9 5 3 11l6 6M4 11h10q7 0 7 8', redo:'m15 5 6 6-6 6m5-6H10q-7 0-7 8',
   folder:'M2 19V5h7l3 3h9v3M2 19l3-8h17l-3 8Z',
   save:'M4 3h13l4 4v14H4ZM8 3v6h8V3M8 21v-8h9v8',
@@ -39,7 +41,7 @@ for (const button of document.querySelectorAll('[popovertarget]')) {
   panel.addEventListener('beforetoggle',e=>{
     if (e.newState!=='open') return
     const rect=button.getBoundingClientRect()
-    panel.style.left=Math.max(8,Math.min(innerWidth-222,rect.left))+'px'
+    panel.style.left=Math.max(8,Math.min(innerWidth-parseFloat(getComputedStyle(panel).width)-12,rect.left))+'px'
     panel.style.top=rect.bottom+6+'px'
   })
 }
