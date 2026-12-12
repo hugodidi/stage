@@ -33,3 +33,8 @@ body:not(.presenting) .speaker,
 @media(min-width:901px){.presenting main{grid-template-columns:clamp(150px,13vw,200px) minmax(0,1fr) clamp(315px,26vw,450px)}}
 @media(max-width:1110px){#screenHint{display:none}}
 @media(max-width:740px){#speakerHeader .brandText{display:none}#speakerNotes section:first-child{flex:auto}}
+
+body:not(.protected) #showNotes,body:not(.protected) #showEditorNotes,
+.protected #speakerNotes p,.protected #notes{display:none}
+#showNotes,#showEditorNotes{border:1px solid #53688a;margin:5px 0 12px;color:#c0d8ff}
+.protected #screenHint{display:block;color:#ffcc82;flex:1;text-align:center}

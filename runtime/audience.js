@@ -78,5 +78,8 @@ addEventListener('keydown', e => {
     ['ArrowLeft','PageUp'].includes(e.key) ? -1 : 0
   if (delta) show(Math.max(0, Math.min(points.length-1, target+delta)))
 })
+if (waiting) document.addEventListener('fullscreenchange',()=>{
+  controller.postMessage({type:'fullscreen',full:!!document.fullscreenElement},location.origin)
+})
 if (!waiting) paint(0)
 controller?.postMessage({type:'ready'}, location.origin)

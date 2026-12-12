@@ -37,6 +37,44 @@ const presenter = (() => {
     </aside>`)
   document.body.insertAdjacentHTML('beforeend','<div id="publicError" role="alert" hidden></div>')
 
+  const reveal=document.createElement('button')
+  reveal.id='showNotes'
+  reveal.textContent='Mostrar notas'
+  reveal.title='Comprueba que esta pantalla no se está proyectando'
+  reveal.onclick=()=>shield(false)
+  $('#speakerNotes section').append(reveal)
+  const editorReveal=reveal.cloneNode(true)
+  if (studio) {
+    editorReveal.id='showEditorNotes'
+    editorReveal.type='button'
+    editorReveal.onclick=()=>shield(false)
+    $('#notes').parentElement.after(editorReveal)
+  }
+  function shield(hide) {
+    document.body.classList.toggle('protected',hide)
+  }
+  function displayStatus(status) {
+    const labels={
+      checking:'Localizando el proyector…',
+      projected:'Proyección a pantalla completa',
+      placed:'Pulsa F en la ventana pública para ampliarla',
+      manual:'Comprueba que el escritorio esté extendido. Mueve la ventana pública y pulsa F.',
+      restored:'Escritorio duplicado',
+      changed:'Las pantallas han cambiado. Comprueba la proyección.'
+    }
+    $('#screenHint').textContent=labels[status] || labels.placed
+    shield(!['projected','placed'].includes(status))
+  }
+  addEventListener('stage-display',event=>displayStatus(event.detail))
+  if (window.stageMirrored) shield(true)
+  if (window.stageDesktop && window.getScreenDetails) {
+    getScreenDetails().then(details=>{
+      details.addEventListener('screenschange',()=>{
+        if (output || details.screens.length<2) displayStatus('changed')
+      })
+    }).catch(()=>{})
+  }
+
   if (!studio) {
     $('#count').textContent=points.length
     points.forEach(({title},i)=>{
@@ -171,6 +209,7 @@ const presenter = (() => {
       error('Permite ventanas emergentes para abrir la pantalla pública.')
       return
     }
+    if (window.stageDesktop) displayStatus('checking')
     begin()
     output=popup
     live=false
@@ -208,6 +247,10 @@ const presenter = (() => {
   addEventListener('message',e=>{
     if (!active || e.origin!==origin || !e.source || (e.source!==output && e.source!==preview.contentWindow)) return
     if (e.data.type==='key') keypress(e.data.key)
+    if (e.source===output && e.data.type==='fullscreen') {
+      $('#screenHint').textContent=e.data.full ? 'Proyección a pantalla completa' :
+        'Pulsa F en la ventana pública para ampliarla'
+    }
     if (e.data.type==='ready') {
       if (e.source===output) {
         // Send a public snapshot only on connection, including unsaved edits.

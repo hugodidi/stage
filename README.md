@@ -18,6 +18,14 @@ uv run --frozen python stage_player.py example/Antes-del-gesto.stg --studio
 
 **Abrir** carga otra presentación. **Guardar** descarga una copia .stg y regenera el PDF y las miniaturas. **Exportar** permite obtener PDF, vídeo MP4 con FFmpeg o el manifiesto JSON. **Presentar** permite elegir **Una ventana** a pantalla completa o **Dos ventanas** con consola privada y salida pública. Puedes cambiar de modo sin guardar ni perder la diapositiva. El Taller utiliza el servidor local de stage_player.py y las dependencias de este repositorio.
 
+## Proyección automática
+
+Con el repositorio completo y uv, el lanzador inicia una sesión temporal de Chromium. **Presentar → Dos ventanas** coloca la consola en la pantalla principal y solicita pantalla completa en la segunda. Si hay varias, se prioriza la externa de mayor resolución lógica. Los permisos de gestión de ventanas se limitan al origen local de esa sesión.
+
+Si el sistema informa de dos monitores duplicados, STAGE pide confirmación para extender el escritorio durante la presentación. Al cerrar la ventana pública intenta recuperar la duplicación. Se incluyen adaptadores para GNOME, Windows y macOS. El funcionamiento depende de los permisos y del controlador gráfico. Consulta [las indicaciones para cada sistema y el modo manual](docs/TALLER.md#en-sala).
+
+El parámetro `--browser` permite usar el navegador predeterminado y colocar las ventanas a mano.
+
 ## Reproducción portátil
 
 Un archivo .stg es un ZIP de STAGE v1. Contiene stage.json, los archivos editables en source/ y la presentación compilada en player/. La identificación interna comprueba formato y versión, sin autenticar al autor. Abre solo archivos de confianza. El lanzador necesita Python 3.11 o posterior y un navegador moderno. Las escenas WebGL 2 necesitan aceleración gráfica para una reproducción fluida.
@@ -30,7 +38,7 @@ Un archivo .stg es un ZIP de STAGE v1. Contiene stage.json, los archivos editabl
 
 Cada paquete incluye su propio Taller. El reproductor del repositorio usa la interfaz local actualizada al abrirlo. Para actualizar una presentación antigua recompílala con `uv run --frozen python stage.py pack ../charla.stg ../actualizada.stg`.
 
-El lanzador extrae una copia temporal y abre un servidor en la interfaz local. Mantén abierta la terminal y termina con Ctrl+C. Se ha probado en Linux con Chromium. Queda por comprobar Windows y macOS.
+El lanzador extrae una copia temporal y abre un servidor en la interfaz local. Mantén abierta la terminal. En la sesión gestionada puedes salir cerrando la ventana principal. En modo navegador finaliza el servidor con Ctrl+C. Se ha probado en Linux con Chromium y monitores virtuales. La integración con pantallas físicas queda por comprobar.
 
 ## Compilar con uv
 
@@ -54,7 +62,7 @@ uv run --frozen python -m http.server 3000 --bind 127.0.0.1 --directory ../ensay
 
 Abre el puerto 3000 de 127.0.0.1 en Chromium. El servidor solo distribuye archivos locales. Para repetir la compilación elige otro destino nuevo. Para presentar sin Internet lleva el directorio completo, Python y Chromium ya instalados y una copia independiente de slides.pdf. Comprueba el PDF en otro visor.
 
-Pulsa **Dos ventanas** o **2** para separar la proyección. Mueve la ventana pública al proyector y pulsa **F** dentro de ella para entrar en pantalla completa. Pulsa **Una ventana** o **1** en la consola para volver al modo de una sola pantalla. Esc sale de pantalla completa. Usa flechas izquierda/derecha, PageUp/PageDown o espacio para avanzar. P congela o reanuda la transición, B oculta la salida. El reloj mide el tiempo desde la apertura o el primer cambio en ensayo. Las miniaturas saltan al destino. Al cerrar la ventana pública se recupera el ensayo en la consola.
+Pulsa **Dos ventanas** o **2** para separar la proyección. Si hace falta, mueve la ventana pública al proyector y pulsa **F** dentro de ella para entrar en pantalla completa. Pulsa **Una ventana** o **1** en la consola para volver al modo de una sola pantalla. Esc sale de pantalla completa. Usa flechas izquierda/derecha, PageUp/PageDown o espacio para avanzar. P congela o reanuda la transición, B oculta la salida. El reloj mide el tiempo desde la apertura o el primer cambio en ensayo. Las miniaturas saltan al destino. Al cerrar la ventana pública se recupera el ensayo en la consola.
 
 **Privacidad.** El paquete de ensayo contiene notas privadas y todos los archivos de assets. Distribuye solo el PDF revisado. Usa únicamente proyectos de confianza. Las escenas son JavaScript con el mismo origen que la consola y sus permisos web. La política de contenido limita recursos, pero no aísla código hostil.
 

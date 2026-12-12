@@ -220,13 +220,20 @@ def serve(target, workshop=None):
             thread.join()
 
 
-def play(path, studio=False):
+def play(path, studio=False, *, desktop=True):
     from threading import Event
     with tempfile.TemporaryDirectory() as tmp:
         workshop = Workshop(Path(tmp), path)
         with serve(workshop.folder / 'player', workshop) as url:
             link = url + ('studio.html' if studio else 'index.html')
             print(f'{link}\nCtrl+C para cerrar STAGE.', flush=True)
+            if desktop:
+                try:
+                    from stage_desktop import run_desktop
+                    run_desktop(link)
+                    return
+                except Exception as error:
+                    print(f'Modo navegador sin control del escritorio: {error}', flush=True)
             webbrowser.open(link)
             try:
                 Event().wait()
@@ -238,6 +245,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Open a trusted STAGE file")
     parser.add_argument('file', type=Path, nargs='?')
     parser.add_argument('--studio', action='store_true')
+    parser.add_argument('--browser', action='store_true', help='Use the default browser without native display control')
     args = parser.parse_args()
     if not args.file:
         from tkinter import Tk, filedialog
@@ -246,4 +254,4 @@ if __name__ == '__main__':
         if not name:
             raise SystemExit
         args.file = Path(name)
-    play(args.file, args.studio)
+    play(args.file, args.studio, desktop=not args.browser)

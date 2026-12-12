@@ -42,10 +42,24 @@ Revisa storyboard.jpg, las tiras de review/ y slides.pdf antes de generar la ver
 Para ensayar en privado, pulsa **Consola** en el panel de propiedades. Al presentar desde el Taller elige uno de estos modos.
 
 - **Presentar → Una ventana** ocupa la pantalla con la presentación. Pulsa **2** para abrir una ventana pública separada o **Esc** para volver al Taller.
-- **Presentar → Dos ventanas** conserva la consola en la pantalla del ponente. Mueve la ventana pública al proyector y pulsa **F** dentro de ella. Si el navegador bloquea la apertura, permite las ventanas emergentes para el servidor local de STAGE.
+- **Presentar → Dos ventanas** conserva la consola en la pantalla del ponente. El lanzador de escritorio intenta proyectar automáticamente. Si el navegador bloquea la apertura, permite las ventanas emergentes para el servidor local de STAGE.
 - Para cambiar de dos ventanas a una, pulsa **Una ventana** o **1** en la consola. La ventana pública se cierra y la presentación ocupa la pantalla del ponente. El cambio conserva la diapositiva. Si cierras solo la ventana pública, la consola vuelve al ensayo privado. **Terminar** devuelve el control al Taller.
 
-La consola muestra la diapositiva actual, las notas privadas, el tiempo transcurrido y una vista de la siguiente diapositiva. Las miniaturas proceden del último guardado. Usa las flechas, **P** para pausar una transición y **B** para activar o desactivar la pantalla negra. Antes de empezar, configura el sistema en escritorio extendido y comprueba que el público solo ve la ventana de proyección. Si compartes pantalla por videollamada, comparte únicamente esa ventana. El archivo .stg y el manifiesto JSON contienen las notas.
+La consola muestra la diapositiva actual, las notas privadas, el tiempo transcurrido y una vista de la siguiente diapositiva. Las miniaturas proceden del último guardado. Usa las flechas, **P** para pausar una transición y **B** para activar o desactivar la pantalla negra.
+
+### Pantallas duplicadas y proyectores
+
+Cuando el escritorio está clonado, las dos pantallas comparten una imagen. El lanzador puede pedir permiso para cambiar temporalmente de duplicación a extensión si detecta exactamente dos salidas en espejo. El sistema puede mostrar el fondo de escritorio o ventanas abiertas durante ese cambio. Cierra antes el contenido sensible.
+
+- **Ubuntu y GNOME** usan la interfaz DisplayConfig de Mutter a través de `busctl`. Se conservan el modo, la escala y la orientación activos. Para confirmar se utiliza Zenity o Tk.
+- **Windows** usa la configuración de pantallas del sistema. **macOS** usa CoreGraphics para desactivar temporalmente la duplicación. Estos adaptadores se han probado con simulaciones.
+- **Otros escritorios** pueden usar la colocación automática si ya están extendidos y Chromium permite identificar las pantallas. Algunos gestores de ventanas impiden moverlas por código.
+
+STAGE intenta restaurar la duplicación cuando se cierra la ventana pública o termina la sesión. Si cambias la disposición manualmente, desconectas una pantalla o fuerzas el cierre del proceso, revisa la configuración del sistema. En Ubuntu puedes hacerlo en **Configuración → Pantallas**.
+
+Comprueba la proyección antes de exponer. En la sesión gestionada, si STAGE no consigue confirmar la separación, mantiene ocultas las notas. En ese caso activa el escritorio extendido, mueve la ventana pública al proyector, pulsa **F** dentro de ella y comprueba la salida antes de pulsar **Mostrar notas**.
+
+Para usar la gestión manual desde el principio ejecuta `uv run --frozen python stage_player.py ejemplo.stg --studio --browser`. También se usa el navegador predeterminado si falta el entorno de escritorio de STAGE. En este modo comprueba la separación antes de abrir la consola. Si compartes pantalla por videollamada, comparte únicamente la ventana pública. El archivo .stg y el manifiesto JSON contienen las notas.
 
 ## Componer una diapositiva
 
