@@ -22,3 +22,32 @@ main{padding-top:2vw;grid-template-columns:minmax(0,2.4fr) minmax(325px,1fr)}
 #inspector button{padding:7px 10px}
 #inspector [hidden]{display:none}
 @media(min-width:851px){main>section{position:sticky;top:15px;align-self:start}}
+#surface{border-block:1px solid #cbd2e4;padding:10px 0;margin:12px 0}
+#surface>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#surface>div label{margin:0;font-weight:600;color:#171c29;cursor:pointer}
+#smoothEnabled{appearance:none;vertical-align:middle;width:32px;height:18px;border-radius:12px;margin:0 6px 0 0;background:#69738c;cursor:pointer}
+#smoothEnabled:checked{background:#3249f5}
+#smoothEnabled:before{content:"";display:block;width:14px;height:14px;border-radius:50%;margin:2px;background:white}
+#smoothEnabled:checked:before{transform:translateX(14px)}
+#degrees{float:right;font-variant-numeric:tabular-nums;color:#253ac7}
+#surface #smoothAngle{margin:0;width:100%}
+.history{display:flex;gap:6px}
+.history button{padding:9px 11px}
+.label:has(#addText){flex-wrap:wrap;gap:8px}
+.label #addText{margin-left:auto}
+.label button{padding:8px 11px}
+.label label{letter-spacing:normal}
+#styles{margin-top:12px;background:white;border-radius:10px;padding:12px;color:#36415b}
+#styles summary{cursor:pointer;font-size:14px;font-weight:600}
+#styles[open] summary,#styles label{margin-bottom:10px}
+#inspector .pair,#styles .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#handles div.chosen span{display:block;position:absolute;bottom:-6px;right:-6px;width:13px;height:13px;background:#fff;border:2px solid #3249f5;border-radius:3px;cursor:nwse-resize}
+#inlineEdit{position:absolute;z-index:5;resize:none;margin:0;padding:5px;background:#0f1734f5;outline:2px solid #45e7ff;border:none;color:white;border-radius:3px}
+#copyLabel{border-bottom:1px solid #cbd2e4;padding-bottom:12px;margin-bottom:12px}
+#copy{resize:vertical}
+#removeText,#overflow{color:#a12738}
+#overflow:not([hidden]){display:block;margin:0 0 10px}
+input[type=color]{height:40px;cursor:pointer}
+#inlineEdit[hidden]{display:none}
+#textHint{display:block;color:#50596d;line-height:1.35;margin-bottom:10px}
+#surface #smoothEnabled:focus-visible{outline:2px solid #253ac7;outline-offset:3px}

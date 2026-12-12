@@ -42,3 +42,28 @@ uv run --frozen python stage.py build ../pieza ../revision --smooth-angle 38
 Con --no-smooth se omite la conversión. Para cargar una copia generada por STAGE desde una escena, usa `await StageMesh.fromSTL('assets/pieza.stl')` durante la preparación. El resultado contiene positions y normals como Float32Array e indices como Uint32Array. Guarda la última posición solicitada por draw y redibuja tras la carga. Devuelve la promesa de preparación desde ready para capturar un estado completo. Puedes usar también un cargador glTF estándar. Evita materiales de sombreado plano si quieres ver el suavizado.
 
 Una escena con geometría precalculada puede usar directamente `autosmooth.smooth(triangles, angle)` en Python antes de empaquetar el modelo. Recibe un array de forma (caras, 3, 3) y devuelve vértices, normales e índices. Comprueba los reflejos con la misma cámara y luz antes y después.
+
+### Suavizado editable en el Taller
+
+Pasa la malla como sexto argumento de `layers.model`. El Taller usa su atributo `smoothAngle` para mostrar el control. En geometrías precalculadas pasa un objeto con el ángulo usado para generar las normales. El valor cero solicita sombreado plano. La escena debe enviar las nuevas posiciones, normales e índices a la GPU si cambia la malla.
+
+```js
+// Una vez, durante la carga de recursos
+const mesh = await StageMesh.fromSTL('assets/pieza.stl')
+const surface = StageMesh.surface(mesh)
+let previous
+
+// Dentro de draw, con recursos preparados
+const edit = layers.model('Volumen', 1280, 540, 620, 740, mesh)
+const geometry = surface(edit.smoothAngle)
+if (geometry !== previous) {
+  uploadBuffers(geometry.positions, geometry.normals, geometry.indices)
+  previous = geometry
+}
+```
+
+Implementa `uploadBuffers` con el renderizador de tu escena. Crea una función `surface` por malla. La primera edición prepara la conectividad y separa los vértices por esquina para poder endurecer aristas ya suavizadas. La función reutiliza el último resultado y devuelve los datos originales al recuperar el ángulo inicial. El ajuste de superficie cambia en el punto medio de cada transición. Las transformaciones mantienen la interpolación habitual.
+
+## Cuadros superpuestos
+
+El Taller guarda los formatos en `textStyles` en la raíz de deck.json y los cuadros en `points[i].textBoxes`. Las claves de estilo son `title`, `subtitle` y `body`. Cada una admite `font`, `size`, `weight` y `color`. Un cuadro lleva identificador único `id`, texto `text`, esquina superior izquierda `x` e `y`, ancho `w`, alto `h` y alineación opcional `align`. El campo opcional `free` contiene un estilo completo para texto literal. El reproductor añade los cuadros sobre la escena del punto más cercano. No hace falta registrarlos en draw. Las etiquetas de escena reemplazadas o eliminadas quedan ocultas mediante `layers[id].hidden`.

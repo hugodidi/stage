@@ -83,7 +83,7 @@ def convert(source, dest, angle=45):
         accessors.append(accessor)
         chunks.append(raw)
     blob = b''.join(chunks)
-    description = dict(asset=dict(version='2.0', generator='STAGE AutoSmooth'),
+    description = dict(asset=dict(version='2.0', generator='STAGE AutoSmooth', extras=dict(smoothAngle=angle)),
                        scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0)],
                        meshes=[dict(primitives=[dict(attributes=dict(POSITION=0, NORMAL=1), indices=2)])],
                        buffers=[dict(byteLength=len(blob))], bufferViews=views, accessors=accessors)

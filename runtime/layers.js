@@ -5,18 +5,26 @@ function createLayers(root, points) {
   function state(id) {
     const left = Math.floor(position), right = Math.ceil(position)
     const a = points[left].layers?.[id] || {}, b = points[right].layers?.[id] || {}
+    const nearest = Math.round(position) === left ? a : b
     const value = (key, fallback) => Motion.mix(a[key] ?? fallback, b[key] ?? fallback, position-left)
     return {x:value('x',0), y:value('y',0), scale:value('scale',1), yaw:value('yaw',0),
-            text:(Math.round(position) === left ? a : b).text}
+            text:nearest.text, hidden:nearest.hidden}
   }
-  function model(id, x, y, width, height) {
+  function model(id, x, y, width, height, {smoothAngle} = {}) {
     const edit = state(id)
     const w=width*edit.scale, h=height*edit.scale
-    items.push({id, kind:'model', x:x+edit.x-w/2, y:y+edit.y-h/2, w, h})
+    if (Number.isFinite(smoothAngle)) {
+      // Pick one endpoint so an animation never recalculates normals every frame.
+      const settings = points[Math.round(position)].layers?.[id]
+      const enabled = settings?.smoothEnabled ?? (smoothAngle > 0)
+      edit.smoothAngle = enabled ? settings?.smoothAngle ?? (smoothAngle || 45) : 0
+    }
+    items.push({id, kind:'model', x:x+edit.x-w/2, y:y+edit.y-h/2, w, h, smoothAngle})
     return edit
   }
   function label(id, ctx, text, x, y, maxWidth=1920, field=null) {
     const edit=state(id)
+    if (edit.hidden) return
     const content=field ? text : edit.text ?? text
     ctx.save()
     ctx.translate(x+edit.x,y+edit.y)
@@ -33,6 +41,8 @@ function createLayers(root, points) {
   }
   function dom(id, el, field) {
     const edit=state(id)
+    el.style.visibility=edit.hidden ? 'hidden' : ''
+    if (edit.hidden) return
     el.style.transformOrigin='left center'
     el.style.transform='translate('+edit.x+'px,'+edit.y+'px) scale('+edit.scale+')'
     const box=el.getBoundingClientRect(), frame=root.getBoundingClientRect()

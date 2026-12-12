@@ -15,7 +15,7 @@ En Chromium abre el puerto 3000 de 127.0.0.1 y elige **Taller**. Si recibes una 
 ## Montar sin editar código
 
 1. Pulsa una miniatura para situarte en una parada. Arrastra la barra para inspeccionar el recorrido y pulsa **Reproducir** para ensayarlo seguido. Al cruzar la mitad de una transición se selecciona el punto más cercano.
-2. Ajusta título y subtítulo. La escena debe leer esos campos al dibujar. Los textos escritos directamente en scene.js permanecen fijos. Las notas son privadas. Las miniaturas son capturas de la última compilación.
+2. Crea cuadros con **＋ Texto** o **＋ Texto libre**. Haz doble clic sobre el texto para escribir en el lienzo. El nombre del índice identifica el punto en la consola y algunas escenas también lo dibujan. Las notas son privadas. Las miniaturas son capturas de la última compilación.
 3. **Entrada** controla los milisegundos desde el punto anterior. Empieza con 1200 ms para cambiar la composición o 3000 ms para una órbita. La primera parada carece de entrada. La curva suave de quinto grado reduce la aceleración al inicio y al final. Para material ya animado elige lineal.
 4. **Pausa en vídeo** fija cuánto tiempo se mantiene el punto en la reproducción continua y en el MP4. En la presentación en vivo decides tú cuándo avanzar. Deja tiempo para leer la frase en voz alta. Para evitar que el último fotograma quede fuera del vídeo, da a la última pausa al menos un fotograma.
 5. Activa **Margen 5 %**. Revisa esquinas, pies de gráfico y anotaciones. Es una guía privada. No aparece en la exportación.
@@ -40,7 +40,29 @@ Abre la consola de la nueva compilación y prueba las flechas, P para pausar y B
 
 Pulsa una miniatura para detenerte exactamente en un punto. Arrastra un rótulo o un modelo dentro de la previsualización. Usa **Capa activa** si hay elementos superpuestos. Para ajustar tras un clic sobre la capa, las flechas desplazan un píxel y Mayús con flechas desplaza diez. Las coordenadas relativas se expresan en el lienzo de 1920 × 1080.
 
-Cambia **Texto en pantalla** o la escala del elemento. En los modelos también puedes girar el conjunto. Restablecer devuelve la transformación inicial y conserva el texto. Las capas dependen de la escena. Solo se pueden mover los elementos que esta registra. Para añadirlos consulta CAPAS.md.
+### Texto y formato
+
+- Pulsa **＋ Texto** para crear un cuadro en la diapositiva actual. Escribe una o varias líneas. Con **Esc**, **Ctrl+Intro** o un clic fuera terminas la edición. Para volver a escribir haz doble clic en el cuadro o usa el campo **Texto**.
+- En **Estilos de texto de la presentación** elige la fuente, el tamaño, el peso y el color de cada estilo. El cambio se aplica a todos los cuadros Markdown del documento. Coloca un espacio después de `#` o `##`. El selector **Formato** cambia el estilo de la primera línea.
+- En **＋ Texto libre** puedes escoger fuente, tamaño, peso y color propios. Los signos de Markdown se muestran literalmente. Para que la tipografía se conserve en otro ordenador, elige una fuente incluida en la escena o instalada en ambos equipos.
+- Arrastra el cuadro para colocarlo. Arrastra la esquina inferior derecha para redimensionarlo o escribe **Ancho** y **Alto**. Si aparece el aviso de recorte, aumenta la altura o reduce el tamaño de letra. Puedes alinear el texto a la izquierda, al centro o a la derecha.
+- Pulsa **Eliminar texto** o **Supr** con el cuadro seleccionado en el lienzo. Los rótulos que la escena registra también se pueden editar. Si les aplicas Markdown, dimensiones o alineación propias pasan a ser cuadros fijos sobre la escena en ese punto. Los textos incrustados en imágenes o vídeos quedan fuera del editor.
+
+Prueba estas tres líneas en un cuadro Markdown amplio.
+
+```md
+# Primer plano
+## El detalle que cambia
+Un gesto **breve** y una pausa *larga*.
+```
+
+### AutoSmooth
+
+Selecciona el modelo en **Capa activa**. Debajo de **Giro** puedes activar **AutoSmooth** y mover **Ángulo de suavizado**. Compara los reflejos en el mismo plano. Reduce el ángulo para conservar aristas y súbelo para disimular facetas. Apagar el interruptor muestra caras planas y conserva el último ángulo. **Original** recupera las normales iniciales. Se guarda por modelo y por diapositiva. El control aparece en mallas que registran su ángulo y aplican el ajuste. Consulta [CAPAS.md](CAPAS.md) para integrar una malla.
+
+### Historial y guardado
+
+**Ctrl+Z** deshace y **Ctrl+Mayús+Z** rehace. En macOS usa **⌘** en lugar de Ctrl. También puedes usar los botones de la cabecera. Un arrastre completo cuenta como un cambio. El historial conserva hasta 200 cambios en la pestaña y se vacía al recargar.
 
 Para guardar, descarga el manifiesto desde el Taller y crea un nuevo .stg. El archivo que abriste se conserva intacto.
 

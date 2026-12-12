@@ -13,6 +13,7 @@ function paint(value) {
   position = value
   layers.begin(value)
   scene.draw(value)
+  StageText.render(screenRoot, points[Math.round(value)], globalThis.stageTextStyles, layers.items)
   screenRoot.dataset.position = String(value)
 }
 
@@ -41,10 +42,16 @@ async function show(index, instant = false, hold = false, black = false) {
 }
 addEventListener('message', e => {
   if (!controller || e.source !== controller || e.origin !== location.origin) return
-  if (e.data.type === 'edit') Object.assign(points[e.data.selected], e.data.visible)
+  if (e.data.type === 'edit') {
+    // Undo can remove an entire property, including the first edit to a layer.
+    globalThis.stageTextStyles = e.data.styles
+    const point = points[e.data.selected]
+    for (const key of Object.keys(point)) if (!Object.hasOwn(e.data.visible, key)) delete point[key]
+    Object.assign(point, e.data.visible)
+  }
   if (e.data.type === "preview") {
     paint(e.data.index)
-    if (Number.isInteger(position)) controller.postMessage({type:"layers", items:layers.items, position}, location.origin)
+    if (Number.isInteger(position)) controller.postMessage({type:"layers", items:layers.items, position, revision:e.data.revision}, location.origin)
   }
   if (e.data.type === 'state') {
     const {index, instant, hold, black} = e.data

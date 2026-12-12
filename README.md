@@ -4,7 +4,7 @@ Base experimental para presentaciones web programables. El repositorio mantiene 
 
 ## Herramientas de autoría
 
-- [Taller para el ponente](docs/TALLER.md) permite editar los textos que lea la escena, cambiar notas y tiempos, previsualizar el montaje y descargar un manifiesto.
+- [Taller para el ponente](docs/TALLER.md) permite crear cuadros Markdown o de texto libre, editarlos con doble clic, ajustar AutoSmooth en mallas compatibles y deshacer o rehacer cambios.
 - [Guía de dirección](docs/DIRECCION.md) incluye ejemplos de animación reversible, gráficos y secuencias prerrenderizadas.
 - [Skill stage-author](.agents/skills/stage-author/SKILL.md) describe la creación, revisión y entrega desde un proyecto externo.
 
@@ -17,6 +17,8 @@ Un archivo .stg es un ZIP de STAGE v1. Contiene stage.json, los archivos editabl
 | Windows | `py stage_player.py charla.stg --studio` |
 | macOS y Linux | `python3 stage_player.py charla.stg --studio` |
 | Con uv | `uv run --no-project --python 3.12 stage_player.py charla.stg --studio` |
+
+Puedes probar la versión incluida en el repositorio con `uv run --frozen python stage_player.py example/Antes-del-gesto.stg --studio`. Cada paquete incluye su propio Taller. Para actualizar una presentación antigua recompílala con `uv run --frozen python stage.py pack ../charla.stg ../actualizada.stg`.
 
 Omite --studio para presentar. El lanzador extrae una copia temporal y abre un servidor en la interfaz local. Mantén abierta la terminal y termina con Ctrl+C. Se ha probado en Linux con Chromium. Queda por comprobar Windows y macOS.
 

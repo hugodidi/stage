@@ -5,11 +5,16 @@
 <link rel="stylesheet" href="studio.css">
 <header><strong><i></i> STAGE</strong><span>Taller</span>
 <a href="index.html">Consola</a>
+<div class="history">
+<button id="undo" aria-keyshortcuts="Control+z Meta+z" title="Ctrl+Z" disabled>↶ Deshacer</button>
+<button id="redo" aria-keyshortcuts="Control+Shift+z Meta+Shift+z" title="Ctrl+Mayús+Z" disabled>↷ Rehacer</button>
+</div>
 <button id="save" class="active">Descargar deck.json</button></header>
 <main>
 <section>
-<div class="label"><span>Montaje</span><label><input id="safe" type="checkbox"> Margen 5 %</label></div>
-<div class="preview"><iframe title="Escena" src="about:blank"></iframe><div id="handles" tabindex="0" aria-label="Mover capa con flechas"></div></div>
+<div class="label"><span>Montaje</span><button id="addText" class="active">＋ Texto</button><button id="addFree">＋ Texto libre</button><label><input id="safe" type="checkbox"> Margen 5 %</label></div>
+<div class="preview"><iframe title="Escena" src="about:blank"></iframe><div id="handles" tabindex="0" aria-label="Mover capa con flechas"></div>
+<textarea id="inlineEdit" aria-label="Editar texto en el lienzo" hidden></textarea></div>
 <nav>
 <button id="play">Reproducir</button>
 <input type="range" min="0" step="1" value="0" id="scrub" aria-label="Posición en el montaje">
@@ -19,16 +24,40 @@
 <aside>
 <div class="label">Editar punto</div>
 <select id="point" aria-label="Punto"></select>
+<details id="styles">
+<summary>Estilos de texto de la presentación</summary>
+<label>Estilo<select id="role"><option value="title"># Título</option><option value="subtitle">## Subtítulo</option><option value="body">Cuerpo</option></select></label>
+<div id="globalFormat"></div>
+</details>
 <section id="inspector" hidden>
 <label>Capa activa<select id="object"></select></label>
-<label id="copyLabel">Texto en pantalla<input id="copy"></label>
-<div class="pair"><label>X relativo<input id="dx" type="number"></label><label>Y relativo<input id="dy" type="number"></label></div>
-<label>Escala <input id="size" type="range" min="10" max="300"></label>
+<div id="copyLabel">
+<label>Texto<textarea id="copy" rows="2"></textarea></label>
+<small id="textHint">Doble clic para editar en el lienzo. Usa # para título y ## para subtítulo.</small>
+<div class="pair">
+<label>Formato<select id="mode">
+<option value="scene">De la escena</option><option value="body">Cuerpo</option><option value="title"># Título</option>
+<option value="subtitle">## Subtítulo</option><option value="free">Texto libre</option></select></label>
+<label>Alineación<select id="align"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></label>
+</div>
+<div id="localFormat" hidden></div>
+<div class="pair"><label>Ancho<input id="width" type="number" min="40" max="1920"></label>
+<label>Alto<input id="height" type="number" min="24" max="1080"></label></div>
+<small id="overflow" hidden>El texto se corta. Amplía el cuadro o reduce el tamaño.</small>
+<button id="removeText">Eliminar texto</button>
+</div>
+<div class="pair"><label><span id="xLabel">X relativo</span><input id="dx" type="number"></label><label><span id="yLabel">Y relativo</span><input id="dy" type="number"></label></div>
+<label id="scaleLabel">Escala <input id="size" type="range" min="10" max="300"></label>
 <label id="rotation">Giro <input id="yaw" type="range" min="-180" max="180"></label>
+<div id="surface" hidden>
+<div><label><input id="smoothEnabled" type="checkbox" role="switch"> AutoSmooth</label>
+<button type="button" id="resetSmooth">Original</button></div>
+<label for="smoothAngle">Ángulo de suavizado <span id="degrees"></span></label>
+<input id="smoothAngle" type="range" min="1" max="180" step="1">
+</div>
 <button type="button" id="resetLayer">Restablecer posición y escala</button></section>
 <form>
-<label>Título<input id="title" required pattern=".*\S.*"></label>
-<label>Subtítulo<input id="caption"></label>
+<label>Nombre en el índice<input id="title" required pattern=".*\S.*"></label>
 <label>Notas privadas<textarea id="notes" rows="3"></textarea></label>
 <div class="pair">
 <label>Entrada (ms)<input id="durationMs" type="number" min="1" max="600000" required></label>
@@ -42,5 +71,14 @@
 </aside>
 </main>
 <footer></footer>
-<script src="private.js"></script><script src="motion.js"></script><script src="studio.js"></script><script src="inspector.js"></script>
+<template id="typography">
+<div class="pair"><label>Fuente<input data-style="font" list="fonts" required></label>
+<label>Tamaño (px)<input data-style="size" type="number" min="8" max="720" required></label></div>
+<div class="pair"><label>Peso<select data-style="weight">
+<option value="300">Ligera</option><option value="400">Normal</option><option value="500">Media</option>
+<option value="600">Seminegrita</option><option value="700">Negrita</option><option value="900">Negra</option>
+</select></label><label>Color<input data-style="color" type="color"></label></div>
+</template>
+<datalist id="fonts"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option>sans-serif</option><option>serif</option><option>monospace</option></datalist>
+<script src="text.js"></script><script src="private.js"></script><script src="motion.js"></script><script src="studio.js"></script><script src="inspector.js"></script><script src="text-editor.js"></script>
 </html>

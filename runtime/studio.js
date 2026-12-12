@@ -4,7 +4,7 @@ const slider = $('#scrub')
 const form = $('form')
 const fields = [...form.elements]
 const titles = []
-let selected = 0, animation, dirty = false
+let selected = 0, animation, revision = 0
 let track = Motion.timeline(points)
 
 function seek(ms) {
@@ -14,7 +14,7 @@ function seek(ms) {
   $('output').textContent = (now/1000).toFixed(2)+' / '+(track.duration/1000).toFixed(2)+' s'
   const index = track.at(now)
   if (Math.round(index) !== selected) showFields(Math.round(index))
-  screenFrame.contentWindow.postMessage({type:'preview', index}, location.origin)
+  screenFrame.contentWindow.postMessage({type:'preview', index, revision:++revision}, location.origin)
 }
 
 function stop() {
@@ -79,32 +79,93 @@ $('#play').onclick = () => {
   animation = requestAnimationFrame(step)
 }
 form.onsubmit = e => e.preventDefault()
+// A history entry retains just the changed point. Its layers are immutable snapshots.
+const undo = [], redo = []
+let styles = globalThis.stageTextStyles ?? {}
+let group, saved = points.slice(), savedStyles = styles
+
+function endGroup() { group = undefined }
+addEventListener('focusout', endGroup)
+addEventListener('pointerdown', endGroup, true)
+addEventListener('pointerup', endGroup)
+addEventListener('pointercancel', endGroup)
+addEventListener('keyup', e => { if (e.target.type === 'range') endGroup() })
+
+function publish() {
+  const {notes, ...visible} = points[selected]
+  const label = (selected+1)+' · '+visible.title
+  $('#point').options[selected].text = titles[selected].textContent = label
+  track = Motion.timeline(points)
+  screenFrame.contentWindow.postMessage({type:'edit', selected, visible, styles}, location.origin)
+  seekPoint(selected)
+  $('#undo').disabled = !undo.length
+  $('#redo').disabled = !redo.length
+}
+
+function changePoint(change, control, nextStyles = styles) {
+  stop()
+  const before = points[selected]
+  const after = {...before, ...change}
+  const now = performance.now()
+  if (control && group?.control === control && group.entry.after === before &&
+      (control === handles || control.type === 'range' || now-group.time < 900)) {
+    group.entry.after = after
+    group.entry.nextStyles = nextStyles
+    group.time = now
+  } else {
+    const entry = {index:selected, layer:active, before, after, styles, nextStyles}
+    undo.push(entry)
+    if (undo.length > 200) undo.shift()
+    group = control && {control, entry, time:now}
+  }
+  redo.length = 0
+  styles = nextStyles
+  points[selected] = after
+  publish()
+}
+
+function restore(back) {
+  const [source, destination] = back ? [undo,redo] : [redo,undo]
+  const entry = source.pop()
+  if (!entry) return
+  endGroup()
+  stop()
+  destination.push(entry)
+  points[entry.index] = back ? entry.before : entry.after
+  styles = back ? entry.styles : entry.nextStyles
+  showStyles()
+  showFields(entry.index)
+  restoreLayer(entry.layer)
+  publish()
+}
+
+$('#undo').onclick = () => restore(true)
+$('#redo').onclick = () => restore(false)
+addEventListener('keydown', e => {
+  if (e.isComposing || e.altKey || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return
+  e.preventDefault()
+  restore(!e.shiftKey)
+})
 form.oninput = e => {
   const field = e.target
   if (!field.checkValidity()) { field.reportValidity(); return }
-  stop()
-  dirty = true
-  const point = points[selected]
-  point[field.id] = field.type === 'number' ? field.valueAsNumber : field.value
-  const label = (selected+1)+' · '+point.title
-  $('#point').options[selected].text = titles[selected].textContent = label
-  track = Motion.timeline(points)
-  const {notes, ...visible} = point
-  screenFrame.contentWindow.postMessage({type:'edit', selected, visible}, location.origin)
-  seekPoint(selected)
+  const value = field.type === 'number' ? field.valueAsNumber : field.value
+  changePoint({[field.id]:value}, field.tagName === 'SELECT' ? null : field)
 }
 $('#save').onclick = () => {
   if (!form.reportValidity()) return
-  const file = new Blob([JSON.stringify({version:1,points},null,2)],{type:'application/json'})
+  const file = new Blob([JSON.stringify({version:1,points,textStyles:styles},null,2)],{type:'application/json'})
   const link = document.createElement('a')
   link.download = 'deck.json'
   link.href = URL.createObjectURL(file)
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-  dirty = false
+  endGroup()
+  savedStyles = styles
+  saved = points.slice()
 }
 addEventListener('beforeunload', e => {
-  if (dirty) { e.preventDefault(); e.returnValue = true }
+  if (styles !== savedStyles || points.some((point,i) => point !== saved[i])) { e.preventDefault(); e.returnValue = true }
 })
 addEventListener('message', e => {
   if (e.source === screenFrame.contentWindow && e.data.type === 'ready') select(0)

@@ -13,7 +13,7 @@ import math
 ROOT = Path(__file__).resolve().parent
 
 
-def read_project(project, manifest=None):
+def read_deck(project, manifest=None):
     data = json.loads((manifest or project / "deck.json").read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object")
@@ -30,15 +30,21 @@ def read_project(project, manifest=None):
                 raise ValueError(f"{key} must be an integer from {lower} to 600000")
         if point.get("ease", "smooth") not in ("linear", "smooth", "cinematic"):
             raise ValueError("Unknown ease")
-    return points
+    return data
 
 
-def write_data(path, points):
-    path.write_text("const points = " + json.dumps(points, ensure_ascii=True) + ";\n")
+def read_project(project, manifest=None):
+    return read_deck(project, manifest)["points"]
+
+
+def write_data(path, points, styles):
+    path.write_text("const points = " + json.dumps(points, ensure_ascii=True) + ";\n"
+                    "globalThis.stageTextStyles = " + json.dumps(styles, ensure_ascii=True) + ";\n")
 
 
 def build(project, out, movie=False, fps=24, *, review=False, manifest=None, smooth_angle=45):
-    points = read_project(project, manifest)
+    deck = read_deck(project, manifest)
+    points, styles = deck["points"], deck.get("textStyles", {})
     if movie and not shutil.which("ffmpeg"):
         raise ValueError("--movie needs FFmpeg with libx264 on PATH")
     if out.exists() or out.is_relative_to(project):
@@ -60,8 +66,8 @@ def build(project, out, movie=False, fps=24, *, review=False, manifest=None, smo
                         convert(path, path.with_name(path.name + ".glb"), smooth_angle)
         write_data(target / "public.js", [
             {k: v for k, v in point.items() if k != "notes"} for point in points
-        ])
-        write_data(target / "private.js", points)
+        ], styles)
+        write_data(target / "private.js", points, styles)
         capture(target, len(points), movie, fps, review)
         target.rename(out)
 
